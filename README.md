@@ -4,6 +4,8 @@ Zenith plans a night of deep-sky observing over Almaty. It works out which of th
 
 React end-term project.
 
+**Live app:** https://react-end-coral.vercel.app
+
 ## Features
 
 - **Catalog (primary entity, 110 records):** server-side search, 6 filters (type, season, constellation, brightness, apparent size, above 30° tonight), sorting by 5 fields with ascending or descending order, pagination with a configurable page size. All of it is synced to the URL with `useSearchParams`, and the search box is debounced.

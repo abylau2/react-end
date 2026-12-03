@@ -44,6 +44,7 @@ export default function HomePage() {
     const picked = [];
     for (const o of withImg) {
       const v = objectNight(o, night, SITE, 30);
+      if (night.darkStart && v.peakTime < night.darkStart - 30 * 60000) continue; // skip objects at their best before it is dark
       if (picked.every((p) => Math.abs(p.night.peakTime - v.peakTime) > 75 * 60000)) picked.push({ object: o, night: v });
       if (picked.length === 5) break;
     }
