@@ -1,0 +1,10 @@
+.fx { margin-top: 112px; background: #03050c; border-block: 1px solid var(--line-soft); }
+.fx__head { padding-top: 88px; padding-bottom: 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+.fx__stage { position: relative; height: 580px; }
+.fx__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fx__caption { position: absolute; left: 0; right: 0; bottom: 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; pointer-events: none; }
+.fx__caption > * { pointer-events: auto; }
+.fx__caption > div { max-width: 560px; }
+.fx__text { font: italic 400 clamp(22px, 2.2vw, 30px)/1.3 var(--serif); }
+.fx__note { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+@media (max-width: 640px) { .fx__stage { height: 520px; } }

@@ -1,0 +1,202 @@
+// Animated hero sky: Orion, real galaxy photographs turning slowly, particle galaxies,
+// meteors, a passing satellite, star dust under the pointer and a flash when a star is clicked.
+// Plain canvas code kept outside React; the component only mounts it and forwards pointer events.
+export class SkyEngine {
+  constructor({ onSelect, reduce } = {}) {
+    this.onSelect = onSelect;
+    this.forceReduce = reduce;
+  }
+  mount(el) {
+    this.cv = el;
+    this.ctx = el.getContext('2d');
+    let s = 11;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const st = [];
+    for (let i = 0; i < 1300; i++) {
+      let x, y;
+      if (i < 600) { const t = rnd(); const g = (rnd() + rnd() + rnd() - 1.5) * 0.2; x = t * 1.2 - 0.1; y = 0.05 + t * 0.6 + g; }
+      else { x = rnd() * 1.2 - 0.1; y = rnd() * 1.05 - 0.05; }
+      st.push({ x, y, m: Math.pow(rnd(), 3.4), p: rnd() * 6.28, c: rnd() });
+    }
+    this.stars = st;
+    this.named = [
+      { id: 'betelgeuse', x: .58, y: .26, r: 1, col: '#FFC9A0', ring: true },
+      { id: 'rigel', x: .66, y: .55, r: 1, col: '#C4D8FF', ring: true },
+      { x: .70, y: .25, r: .7, col: '#CFE0FF' },
+      { x: .62, y: .44, r: .75, col: '#D9E6FF' },
+      { x: .635, y: .435, r: .75, col: '#D9E6FF' },
+      { x: .65, y: .43, r: .75, col: '#D9E6FF' },
+      { x: .60, y: .56, r: .6, col: '#CFE0FF' },
+      { x: .68, y: .12, r: .5, col: '#FFF0DC' }
+    ];
+    this.lines = [[0, 3], [3, 4], [4, 5], [5, 2], [2, 7], [0, 7], [3, 6], [5, 1], [0, 2]];
+    this.gal = [
+      { src: '/objects/m51.jpg', nx: .26, ny: .2, sz: .27, spin: 6e-5, al: .95 },
+      { src: '/objects/m101.jpg', nx: .87, ny: .17, sz: .21, spin: -5e-5, al: .9 },
+      { src: '/objects/m31.jpg', nx: .95, ny: .44, sz: .36, spin: 0, al: .85 },
+      { src: '/objects/m42.jpg', nx: .635, ny: .5, sz: .17, spin: 0, al: .6 }
+    ];
+    this.gal.forEach((g) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 512;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0, 512, 512);
+        x.globalCompositeOperation = 'destination-in';
+        const gr = x.createRadialGradient(256, 256, 0, 256, 256, 256);
+        gr.addColorStop(0, '#fff'); gr.addColorStop(.55, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = gr; x.fillRect(0, 0, 512, 512); g.sp = c;
+      };
+      im.src = g.src;
+    });
+    this.pg = [[.46, .1, 40, .9, .5], [.14, .42, 52, 1.1, -.4], [.84, .55, 44, .8, .9], [.04, .12, 34, .7, .2]].map(([nx, ny, R, inc, rot]) => ({
+      nx, ny, R, inc, rot,
+      pts: Array.from({ length: 700 }, () => { const t = Math.pow(rnd(), .85); return { rad: t * R, th: Math.floor(rnd() * 2) * Math.PI + t * 5.2 + (rnd() - .5) * .55, t, c: rnd() }; })
+    }));
+    this.nextSat = performance.now() + 7000;
+    this.pos = [];
+    this.t0 = performance.now();
+    this.nextMeteor = this.t0 + 6000;
+    this.reduce = this.forceReduce ?? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const loop = (now) => {
+      if (!this.cv) return;
+      this.draw(now, rnd);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  draw(now, rnd) {
+    const el = this.cv, ctx = this.ctx;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#04060F'); bg.addColorStop(.6, '#0A1030'); bg.addColorStop(1, '#16204A');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const a = this.reduce ? 0 : (now - this.t0) * 3e-7;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const px = W * .8, py = -H * .1;
+    const ox = ((this.px ?? .5) - .5) * -14, oy = ((this.py ?? .5) - .5) * -8;
+    const map = (nx, ny) => {
+      const x = nx * W - px, y = ny * H - py;
+      return [px + x * ca - y * sa + ox, py + x * sa + y * ca + oy];
+    };
+    const tw = now * .0018;
+    for (const t of this.stars) {
+      const [x, y] = map(t.x, t.y);
+      if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
+      const al = Math.min(1, .25 + t.m * .9 + .12 * Math.sin(tw + t.p));
+      ctx.fillStyle = t.c < .18 ? 'rgba(170,195,255,' + al + ')' : t.c > .86 ? 'rgba(255,214,170,' + al + ')' : 'rgba(255,255,255,' + al + ')';
+      ctx.beginPath(); ctx.arc(x, y, .45 + t.m * 1.5, 0, 6.283); ctx.fill();
+    }
+    const mn = Math.min(W, H);
+    for (const g of this.pg) {
+      const [gx, gy] = map(g.nx, g.ny), ci = Math.cos(g.inc), cr = Math.cos(g.rot + a), sr = Math.sin(g.rot + a);
+      this.glow(ctx, gx, gy, g.R * .9, [[0, 'rgba(255,230,190,.55)'], [.4, 'rgba(255,214,170,.14)'], [1, 'rgba(255,214,170,0)']]);
+      for (const q of g.pts) {
+        const an = q.th + (this.reduce ? 0 : (now - this.t0) * 1.1e-4 / (.35 + q.t));
+        const lx = Math.cos(an) * q.rad, ly = Math.sin(an) * q.rad * ci;
+        ctx.fillStyle = q.c < .3 ? 'rgba(170,200,255,.75)' : q.c > .85 ? 'rgba(255,200,150,.75)' : 'rgba(235,240,255,.6)';
+        ctx.fillRect(gx + lx * cr - ly * sr, gy + lx * sr + ly * cr, 1.2, 1.2);
+      }
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    for (const g of this.gal) {
+      if (!g.sp) continue;
+      const [gx, gy] = map(g.nx, g.ny), sz = g.sz * mn;
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(a + (this.reduce ? 0 : (now - this.t0) * g.spin));
+      ctx.globalAlpha = g.al * (.88 + .12 * Math.sin(now * .0007 + g.nx * 9));
+      ctx.drawImage(g.sp, -sz / 2, -sz / 2, sz, sz); ctx.restore();
+    }
+    ctx.restore();
+    const P = this.named.map((n) => map(n.x, n.y));
+    this.pos = P;
+    ctx.strokeStyle = 'rgba(190,205,255,.2)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (const [i, j] of this.lines) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); }
+    ctx.stroke();
+    this.named.forEach((n, i) => {
+      const [x, y] = P[i], R = 8 + n.r * 14;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, n.col); g.addColorStop(.18, n.col + 'AA'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 1.2 + n.r * 1.3, 0, 6.283); ctx.fill();
+      if (n.ring) {
+        ctx.strokeStyle = this.hover === i ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.38)';
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 16, 0, 6.283); ctx.stroke();
+      }
+    });
+    if (!this.reduce && !this.sat && now > this.nextSat) { this.sat = { t: now, y: H * (.08 + rnd() * .3) }; this.nextSat = now + 28000; }
+    if (this.sat) {
+      const k = (now - this.sat.t) / 15000;
+      if (k > 1) this.sat = null;
+      else { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(-10 + k * (W + 20), this.sat.y + k * 50, 1.4, 0, 6.283); ctx.fill(); }
+    }
+    if (!this.reduce && now > this.nextMeteor && !this.met) {
+      this.met = { x: W * (.35 + rnd() * .55), y: H * (.04 + rnd() * .2), t: now };
+      this.nextMeteor = now + 4500 + rnd() * 4500;
+    }
+    if (this.met) {
+      const age = now - this.met.t;
+      if (age > 900) this.met = null;
+      else {
+        const k = age / 900, x = this.met.x - k * 260, y = this.met.y + k * 120;
+        const g = ctx.createLinearGradient(x, y, x + 150, y - 70);
+        g.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 150, y - 70); ctx.stroke();
+      }
+    }
+    if (this.dust && this.dust.length) {
+      this.dust = this.dust.filter((d) => now - d.t < 1100);
+      for (const d of this.dust) {
+        const a2 = now - d.t, k = 1 - a2 / 1100;
+        ctx.fillStyle = 'rgba(' + d.c + ',' + (k * .85).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(d.x + d.vx * a2, d.y + d.vy * a2 + a2 * a2 * 1.6e-5, .6 + k * 1.3, 0, 6.283); ctx.fill();
+      }
+    }
+    if (this.flash) {
+      const age = now - this.flash.t;
+      if (age > 1200) this.flash = null;
+      else {
+        const k = age / 1200, al = Math.pow(1 - k, 1.6), R = 30 + age * (this.flash.big ? .5 : .28);
+        const g = ctx.createRadialGradient(this.flash.x, this.flash.y, 0, this.flash.x, this.flash.y, R);
+        g.addColorStop(0, 'rgba(255,255,255,' + al + ')'); g.addColorStop(.3, 'rgba(210,225,255,' + al * .45 + ')'); g.addColorStop(1, 'rgba(180,200,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(this.flash.x, this.flash.y, R, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,' + al * .8 + ')'; ctx.lineWidth = 1;
+        const L = R * 1.4; ctx.beginPath();
+        ctx.moveTo(this.flash.x - L, this.flash.y); ctx.lineTo(this.flash.x + L, this.flash.y);
+        ctx.moveTo(this.flash.x, this.flash.y - L); ctx.lineTo(this.flash.x, this.flash.y + L); ctx.stroke();
+      }
+    }
+  }
+  hit(e) {
+    const r = this.cv.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = -1, bd = 30;
+    [0, 1].forEach((i) => { const p = this.pos[i]; if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
+    return { x, y, best };
+  }
+  onDown(e) {
+    const h = this.hit(e);
+    const p = h.best >= 0 ? this.pos[h.best] : null;
+    this.flash = { x: p ? p[0] : h.x, y: p ? p[1] : h.y, t: performance.now(), big: h.best >= 0 };
+    if (h.best >= 0 && this.onSelect) this.onSelect(h.best);
+  }
+  onMove(e) {
+    const r = this.cv.getBoundingClientRect();
+    this.px = (e.clientX - r.left) / r.width; this.py = (e.clientY - r.top) / r.height;
+    const h = this.hit(e);
+    this.hover = h.best >= 0 ? h.best : null;
+    if (!this.reduce) {
+      const D = this.dust = this.dust || [], t = performance.now();
+      for (let i = 0; i < 2; i++) { D.push({ x: h.x, y: h.y, vx: (Math.random() - .5) * .05, vy: (Math.random() - .5) * .05, t, c: Math.random() < .3 ? '255,224,170' : '215,228,255' }); }
+      if (D.length > 220) D.splice(0, D.length - 220);
+    }
+    this.cv.style.cursor = h.best >= 0 ? 'pointer' : 'default';
+  }
+  glow(ctx, x, y, r, stops) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
+  destroy() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.cv = null;
+  }
+}
