@@ -1,11 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import HeroSky from '../features/sky/HeroSky.jsx';
 import NightScrubber from '../features/sky/NightScrubber.jsx';
 import WarpIntro from '../features/fx/WarpIntro.jsx';
-import FxStage from '../features/sky/FxStage.jsx';
 import TonightChart from '../components/TonightChart.jsx';
-import Eyepiece from '../components/Eyepiece.jsx';
 import { useNight } from '../hooks/useNight.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -83,6 +81,10 @@ export default function HomePage() {
 
   const peak = useMemo(() => (night.sunset && night.sunrise ? orionPeak(night) : null), [night]);
   const [scrub, setScrub] = useState(null);
+  const navigate = useNavigate();
+  const dragBase = useRef(0);
+  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => { const id = setTimeout(() => setCalm(true), 3800); return () => clearTimeout(id); }, []);
   const shownTime = scrub ?? peak;
   const offset = useMemo(() => {
     if (shownTime === null) return { x: 0, y: 0 };
@@ -92,6 +94,14 @@ export default function HomePage() {
   }, [shownTime, peak]);
   const baseHeadline = useMemo(() => orionHeadline(night), [night]);
   const headline = scrub !== null ? scrubHeadline(scrub, peak) : baseHeadline;
+  const onSkyDrag = (phase, d) => {
+    if (peak === null) return;
+    if (phase === 'start') dragBase.current = shownTime ?? peak;
+    else if (phase === 'move') {
+      const span2 = night.sunrise - night.sunset;
+      setScrub(Math.min(night.sunrise.getTime(), Math.max(night.sunset.getTime(), dragBase.current - d * span2 * 1.1)));
+    }
+  };
   const restRef = useRef(null);
   const star = sel !== null ? STARS[sel] : null;
   const total = data?.meta.total;
@@ -102,19 +112,16 @@ export default function HomePage() {
     <>
       <WarpIntro />
       <section className="hero">
-        <HeroSky label="Night sky over Almaty with the constellation Orion. Click the ringed stars Betelgeuse or Rigel to read about them." offset={offset} onSelect={(i) => { setSel(i); setSelKey((k) => k + 1); }} />
+        <HeroSky label="Night sky over Almaty with the constellation Orion. Click the ringed stars Betelgeuse or Rigel to read about them." offset={offset} onDrag={onSkyDrag} onOpen={(id) => navigate(`/catalog/${id}`, { viewTransition: true, state: { fly: true } })} onSelect={(i) => { setSel(i); setSelKey((k) => k + 1); }} />
         <div className="hero__shade" aria-hidden="true" />
         <svg className="hero__ridge" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170V118l52-22 40 14 58-40 36 20 44-34 52 30 64-52 42 26 70-46 46 30 60-18 52 34 80-60 38 24 58-36 64 38 50-20 62 42 70-48 44 30 60-26 54 36 76-54 40 22 72-38 60 34 64-12 44 24V170z" fill="#060913" /></svg>
         <div className="container hero__content">
           <div className="hero__row">
             <div className="hero__text">
-              <h1 className="hero__title">{headline}</h1>
-              <p className="hero__lede">
-                {total !== undefined ? `${total} Messier objects climb above 30° tonight.` : 'Working out tonight\'s sky.'} Choose what to point your telescope at and plan the session before the Moon gets in the way.
-              </p>
+              <h1 className={`hero__title ${calm ? 'is-calm' : ''}`}>{headline}</h1>
               <div className="hero__ctas">
                 <Link className="btn btn--primary" to={user ? '/sessions/new' : '/signup'}>Plan tonight's session</Link>
-                <Link className="btn" to="/catalog?visible=1&sort=magnitude">Browse what's up</Link>
+                <Link className="btn" to="/catalog?visible=1&sort=magnitude">Browse what's up{total !== undefined ? ` (${total})` : ''}</Link>
               </div>
             </div>
             <div className="hero__aside">
@@ -128,16 +135,11 @@ export default function HomePage() {
                   <p className="star-card__light">{star.light}</p>
                 </div>
               ) : (
-                <p className="hero__hint">Click one of the ringed stars, or anywhere on the sky.</p>
+                <p className="hero__hint">Drag the sky to move through the night. Trace Orion's stars to draw him.</p>
               )}
             </div>
           </div>
           {peak !== null && <NightScrubber night={night} value={shownTime} onChange={setScrub} onReset={() => setScrub(null)} changed={scrub !== null} />}
-          <dl className="hero__readouts">
-            <div><dt>Dark sky</dt><dd className="num">{fmtTime(night.darkStart)} to {fmtTime(night.darkEnd)}</dd></div>
-            <div><dt>Moon</dt><dd className="num">{Math.round(night.moonIllumination * 100)}%{night.moonRise ? `, rises ${fmtTime(night.moonRise)}` : night.moonSet ? `, sets ${fmtTime(night.moonSet)}` : ''}</dd></div>
-            <div><dt>Above 30°</dt><dd className="num">{total ?? '…'} objects</dd></div>
-          </dl>
         </div>
       </section>
 
@@ -155,33 +157,9 @@ export default function HomePage() {
           : <div className="skeleton" style={{ aspectRatio: '1200 / 520' }} aria-label="Loading tonight's chart" role="status" />}
       </section>
 
-      <FxStage />
-
-      <section className="container home-plan">
-        <div className="home-plan__text">
-          <h2 className="section-title">One list for the whole night</h2>
-          <p className="lede">Pick what you want to see and Zenith puts it in order of when each object is highest over Almaty. The bars show when it clears 30°, and the pale strip is moonlight.</p>
-          <Link className="btn" to={user ? '/sessions' : '/signup'}>{user ? 'Open your sessions' : 'Create a free account'}</Link>
-        </div>
-        <div className="plan-preview">
-          <div className="plan-preview__head"><span className="plan-preview__title">Tonight, {SITE.name}</span><span className="muted num">dark from {fmtTime(night.darkStart)}</span></div>
-          <ol className="plan-preview__list">
-            {chart.slice(0, 4).map(({ object, night: v }, i) => {
-              const l = v.aboveFrom ? ((v.aboveFrom - night.sunset) / span) * 100 : 0;
-              const w = v.aboveFrom ? ((v.aboveTo - v.aboveFrom) / span) * 100 : 0;
-              return (
-                <li key={object.id}>
-                  <Eyepiece object={object} size={44} small />
-                  <span className="plan-preview__name"><span>{object.name || object.id}</span><span className="muted num">Highest {fmtTime(v.peakTime)}</span></span>
-                  <span className="plan-preview__bar">
-                    {moonLeft !== null && <span className="plan-preview__moon" style={{ left: `${moonLeft}%` }} />}
-                    <span className="plan-preview__fill" style={{ left: `${l}%`, width: `${Math.max(w, 1)}%`, animationDelay: `${0.2 + i * 0.15}s` }} />
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+      <section className="container home-end">
+        <p>Pick what you want to see, and Zenith puts it in order of when each object is highest.</p>
+        <Link className="link" to={user ? '/sessions' : '/signup'}>{user ? 'Open your sessions' : 'Create a free account'}</Link>
       </section>
       </div>
     </>

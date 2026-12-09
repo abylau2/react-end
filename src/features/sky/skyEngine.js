@@ -4,8 +4,9 @@
 import { startLoop, bgDpr } from './renderLoop.js';
 
 export class SkyEngine {
-  constructor({ onSelect, reduce } = {}) {
-    this.onSelect = onSelect;
+  constructor({ onSelect, onDrag, onOpen, reduce } = {}) {
+    this.onSelect = onSelect; this.onDrag = onDrag; this.onOpen = onOpen;
+    this.joined = new Set(); this.mode = null;
     this.forceReduce = reduce;
   }
   mount(el) {
@@ -33,10 +34,10 @@ export class SkyEngine {
     ];
     this.lines = [[0, 3], [3, 4], [4, 5], [5, 2], [2, 7], [0, 7], [3, 6], [5, 1], [0, 2]];
     this.gal = [
-      { src: '/objects/m51.jpg', nx: .26, ny: .2, sz: .27, spin: 6e-5, al: .95 },
-      { src: '/objects/m101.jpg', nx: .87, ny: .17, sz: .21, spin: -5e-5, al: .9 },
-      { src: '/objects/m31.jpg', nx: .95, ny: .44, sz: .36, spin: 0, al: .85 },
-      { src: '/objects/m42.jpg', nx: .635, ny: .5, sz: .17, spin: 0, al: .6, orion: true }
+      { id: 'M51', name: 'Whirlpool Galaxy', src: '/objects/m51.jpg', nx: .26, ny: .2, sz: .27, spin: 6e-5, al: .95 },
+      { id: 'M101', name: 'Pinwheel Galaxy', src: '/objects/m101.jpg', nx: .87, ny: .17, sz: .21, spin: -5e-5, al: .9 },
+      { id: 'M31', name: 'Andromeda Galaxy', src: '/objects/m31.jpg', nx: .95, ny: .44, sz: .36, spin: 0, al: .85 },
+      { id: 'M42', name: 'Orion Nebula', src: '/objects/m42.jpg', nx: .635, ny: .5, sz: .17, spin: 0, al: .6, orion: true }
     ];
     this.gal.forEach((g) => {
       const im = new Image();
@@ -127,9 +128,11 @@ export class SkyEngine {
       }
     }
     ctx.save(); ctx.globalCompositeOperation = 'screen';
+    this.galPos = [];
     for (const g of this.gal) {
       if (!g.sp) continue;
       const [gx, gy] = g.orion ? map(g.nx + dx, g.ny + dy) : map(wrap(g.nx + dx, -0.35, 1.7), wrap(g.ny + dy, -0.35, 1.7)), sz = g.sz * mn;
+      this.galPos.push({ g, x: gx, y: gy, r: sz * .3 });
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(a + (this.reduce ? 0 : (now - this.t0) * g.spin));
       ctx.globalAlpha = g.al * (.88 + .12 * Math.sin(now * .0007 + g.nx * 9));
       ctx.drawImage(g.sp, -sz / 2, -sz / 2, sz, sz); ctx.restore();
@@ -137,9 +140,28 @@ export class SkyEngine {
     ctx.restore();
     const P = this.named.map((n) => map(n.x + dx, n.y + dy));
     this.pos = P;
-    ctx.strokeStyle = 'rgba(190,205,255,.2)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (const [i, j] of this.lines) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); }
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(190,205,255,.12)'; ctx.beginPath();
+    this.lines.forEach(([i, j], li) => { if (!this.joined.has(li)) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); } });
     ctx.stroke();
+    if (this.joined.size) {
+      const done = this.joined.size === this.lines.length;
+      if (done && !this.doneAt) { this.doneAt = now; const c = P.reduce((a, q) => [a[0] + q[0] / P.length, a[1] + q[1] / P.length], [0, 0]); this.flash = { x: c[0], y: c[1], t: now, big: true }; }
+      if (done && now - this.doneAt > 6000) { this.joined = new Set(); this.doneAt = 0; }
+      const glow = done ? .55 + .25 * Math.sin((now - this.doneAt) * .004) : .8;
+      ctx.strokeStyle = 'rgba(205,190,255,' + glow + ')'; ctx.lineWidth = done ? 2 : 1.5; ctx.shadowColor = '#b9a7ff'; ctx.shadowBlur = done ? 14 : 6; ctx.beginPath();
+      this.lines.forEach(([i, j], li) => { if (this.joined.has(li)) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); } });
+      ctx.stroke(); ctx.shadowBlur = 0;
+      const cx = (P[3][0] + P[5][0]) / 2, cy = Math.max(...P.map((q) => q[1])) + 34;
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,205,255,.95)';
+      if (done) { ctx.font = '300 26px "IBM Plex Sans", sans-serif'; ctx.fillText('Orion', cx, cy); ctx.font = '400 13px "IBM Plex Sans", sans-serif'; ctx.fillStyle = 'rgba(200,208,235,.8)'; ctx.fillText('The Hunter. Every line joined.', cx, cy + 20); }
+      else { ctx.font = '400 13px "IBM Plex Sans", sans-serif'; ctx.fillText('Orion: ' + this.joined.size + ' of ' + this.lines.length + ' lines joined', cx, cy); }
+      ctx.textAlign = 'left';
+    }
+    if (this.mode === 'trace' && this.tr && this.pos[this.tr.from]) {
+      const f = this.pos[this.tr.from];
+      ctx.strokeStyle = 'rgba(205,190,255,.8)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 6]); ctx.lineDashOffset = -now * .02;
+      ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.lineTo(this.tr.x, this.tr.y); ctx.stroke(); ctx.setLineDash([]);
+    }
     this.named.forEach((n, i) => {
       const [x, y] = P[i], R = 8 + n.r * 14;
       const g = ctx.createRadialGradient(x, y, 0, x, y, R);
@@ -170,6 +192,12 @@ export class SkyEngine {
         g.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 150, y - 70); ctx.stroke();
       }
+    }
+    if (this.hg != null && this.galPos[this.hg]) {
+      const q = this.galPos[this.hg], gx = q.x + q.r + 14, gy = q.y;
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '600 20px "IBM Plex Sans Condensed", sans-serif'; ctx.fillText(q.g.id, gx, gy - 2);
+      ctx.fillStyle = 'rgba(210,218,240,.85)'; ctx.font = '400 14px "IBM Plex Sans", sans-serif'; ctx.fillText(q.g.name, gx, gy + 17);
     }
     if (this.dust && this.dust.length) {
       this.dust = this.dust.filter((d) => now - d.t < 1100);
@@ -203,24 +231,54 @@ export class SkyEngine {
     [0, 1].forEach((i) => { const p = this.pos[i]; if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
     return { x, y, best };
   }
+  near(x, y, max) {
+    let best = -1, bd = max;
+    this.pos.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  galAt(x, y) { return (this.galPos || []).findIndex((q) => Math.hypot(q.x - x, q.y - y) < q.r); }
   onDown(e) {
     const h = this.hit(e);
     const p = h.best >= 0 ? this.pos[h.best] : null;
     this.flash = { x: p ? p[0] : h.x, y: p ? p[1] : h.y, t: performance.now(), big: h.best >= 0 };
-    if (h.best >= 0 && this.onSelect) this.onSelect(h.best);
+    this.down = { x: e.clientX, y: e.clientY, moved: false, ring: h.best };
+    const n = this.near(h.x, h.y, 30);
+    if (n >= 0) { this.mode = 'trace'; this.tr = { from: n, x: h.x, y: h.y }; } else { this.mode = 'time'; this.onDrag?.('start'); }
+    try { this.cv.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+  }
+  onUp(e) {
+    if (!this.down) return;
+    const r = this.cv.getBoundingClientRect();
+    if (!this.down.moved && this.down.ring >= 0) this.onSelect?.(this.down.ring);
+    if (!this.down.moved) { const gi = this.galAt(e.clientX - r.left, e.clientY - r.top); if (gi >= 0) this.onOpen?.(this.galPos[gi].g.id); }
+    if (this.mode === 'time') this.onDrag?.('end');
+    this.mode = null; this.tr = null; this.down = null;
   }
   onMove(e) {
     const r = this.cv.getBoundingClientRect();
     this.px = (e.clientX - r.left) / r.width; this.py = (e.clientY - r.top) / r.height;
     const h = this.hit(e);
     this.hover = h.best >= 0 ? h.best : null;
+    if (this.down && Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 6) this.down.moved = true;
+    if (this.mode === 'trace' && this.tr) {
+      this.tr.x = h.x; this.tr.y = h.y;
+      const n = this.near(h.x, h.y, 26);
+      if (n >= 0 && n !== this.tr.from) {
+        const li = this.lines.findIndex(([i, j]) => (i === n && j === this.tr.from) || (j === n && i === this.tr.from));
+        if (li >= 0) { this.joined.add(li); this.tr.from = n; this.flash = { x: this.pos[n][0], y: this.pos[n][1], t: performance.now(), big: false }; }
+      }
+    } else if (this.mode === 'time' && this.down) {
+      this.onDrag?.('move', (e.clientX - this.down.x) / r.width);
+    }
+    this.hg = this.mode ? null : (() => { const i = this.galAt(h.x, h.y); return i >= 0 ? i : null; })();
     if (!this.reduce) {
       const D = this.dust = this.dust || [], t = performance.now();
       for (let i = 0; i < 2; i++) { D.push({ x: h.x, y: h.y, vx: (Math.random() - .5) * .05, vy: (Math.random() - .5) * .05, t, c: Math.random() < .3 ? '255,224,170' : '215,228,255' }); }
       if (D.length > 220) D.splice(0, D.length - 220);
     }
-    this.cv.style.cursor = h.best >= 0 ? 'pointer' : 'default';
+    this.cv.style.cursor = h.best >= 0 || this.hg != null ? 'pointer' : this.mode === 'time' ? 'grabbing' : 'grab';
   }
+  onLeave() { this.hg = null; }
   glow(ctx, x, y, r, stops) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
   destroy() {
     if (this.stop) this.stop();
