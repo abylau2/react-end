@@ -11,18 +11,37 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import OfflinePage from './pages/OfflinePage.jsx';
 import RouteError from './pages/RouteError.jsx';
 
-// Code-split pages: each loads only when its route is first visited.
-const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
-const CatalogPage = lazy(() => import('./pages/CatalogPage.jsx'));
-const ObjectPage = lazy(() => import('./pages/ObjectPage.jsx'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
-const SessionsPage = lazy(() => import('./pages/sessions/SessionsPage.jsx'));
-const SessionsIndex = lazy(() => import('./pages/sessions/SessionsIndex.jsx'));
-const SessionCreatePage = lazy(() => import('./pages/sessions/SessionCreatePage.jsx'));
-const SessionDetailPage = lazy(() => import('./pages/sessions/SessionDetailPage.jsx'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
-const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
-const SignupPage = lazy(() => import('./pages/SignupPage.jsx'));
+// Code-split pages. They are fetched in the background once the first page is idle,
+// so a later click never waits on the network or flashes a loading screen.
+const pages = {
+  about: () => import('./pages/AboutPage.jsx'),
+  catalog: () => import('./pages/CatalogPage.jsx'),
+  object: () => import('./pages/ObjectPage.jsx'),
+  dashboard: () => import('./pages/DashboardPage.jsx'),
+  sessions: () => import('./pages/sessions/SessionsPage.jsx'),
+  sessionsIndex: () => import('./pages/sessions/SessionsIndex.jsx'),
+  sessionNew: () => import('./pages/sessions/SessionCreatePage.jsx'),
+  session: () => import('./pages/sessions/SessionDetailPage.jsx'),
+  profile: () => import('./pages/ProfilePage.jsx'),
+  login: () => import('./pages/LoginPage.jsx'),
+  signup: () => import('./pages/SignupPage.jsx')
+};
+if (typeof window !== 'undefined') {
+  const warm = () => Object.values(pages).forEach((load) => load().catch(() => {}));
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  window.addEventListener('load', () => idle(warm, { timeout: 4000 }), { once: true });
+}
+const AboutPage = lazy(pages.about);
+const CatalogPage = lazy(pages.catalog);
+const ObjectPage = lazy(pages.object);
+const DashboardPage = lazy(pages.dashboard);
+const SessionsPage = lazy(pages.sessions);
+const SessionsIndex = lazy(pages.sessionsIndex);
+const SessionCreatePage = lazy(pages.sessionNew);
+const SessionDetailPage = lazy(pages.session);
+const ProfilePage = lazy(pages.profile);
+const LoginPage = lazy(pages.login);
+const SignupPage = lazy(pages.signup);
 
 const router = createBrowserRouter([
   {
@@ -69,7 +88,7 @@ export default function App() {
     <AuthProvider>
       <UserDataProvider>
         <ToastProvider>
-          <RouterProvider router={router} />
+          <RouterProvider router={router} future={{ v7_startTransition: true }} />
         </ToastProvider>
       </UserDataProvider>
     </AuthProvider>

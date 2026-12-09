@@ -18,6 +18,7 @@ export default function CatalogPage() {
   const { query, update, reset, searchInput, setSearchInput, activeCount, data, loading, error, reload } = useCatalogQuery();
   const { isGuest, observedIds } = useUserData();
   const [guestNote, setGuestNote] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const facets = data?.facets;
   const toggleType = (t) => update({ type: query.types.includes(t) ? query.types.filter((x) => x !== t) : [...query.types, t] });
 
@@ -31,11 +32,15 @@ export default function CatalogPage() {
       </header>
 
       <div className="catalog">
-        <aside className="filters" aria-label="Filters">
+        <aside className={`filters ${filtersOpen ? 'is-open' : ''}`} aria-label="Filters">
           <div className="field">
             <label className="field__label" htmlFor="catalog-q">Search by name, number or constellation</label>
             <input id="catalog-q" type="search" className="field__input" value={searchInput} placeholder="Orion, M31, spiral" onChange={(e) => setSearchInput(e.target.value)} autoComplete="off" />
           </div>
+          <button type="button" className="btn btn--small filters__more" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen((o) => !o)}>
+            {filtersOpen ? 'Hide filters' : `More filters${activeCount ? ` (${activeCount})` : ''}`}
+          </button>
+          <div id="catalog-filters" className="filters__body">
           <fieldset className="filters__group">
             <legend className="field__label">Type</legend>
             <div className="chips">
@@ -78,6 +83,7 @@ export default function CatalogPage() {
             <span>Above 30° tonight over Almaty</span>
           </label>
           <button type="button" className="btn btn--small" onClick={reset} disabled={!activeCount}>Clear filters{activeCount ? ` (${activeCount})` : ''}</button>
+          </div>
         </aside>
 
         <section className="results" aria-label="Results" aria-busy={loading}>

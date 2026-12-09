@@ -58,7 +58,7 @@ export class SkyChartEngine {
     const ls = this.lst(), lx = X(ls);
     const band = ctx.createLinearGradient(lx - pw / 8, 0, lx + pw / 8, 0); band.addColorStop(0, 'rgba(165,177,242,0)'); band.addColorStop(.5, 'rgba(165,177,242,.09)'); band.addColorStop(1, 'rgba(165,177,242,0)');
     ctx.fillStyle = band; ctx.fillRect(lx - pw / 8, T, pw / 4, ph);
-    ctx.strokeStyle = 'rgba(165,177,242,.55)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(lx, T); ctx.lineTo(lx, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(165,177,242,.55)'; ctx.lineWidth = 1; ctx.lineCap = 'butt'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(lx, T); ctx.lineTo(lx, T + ph); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#C6CEFA'; ctx.textAlign = lx > W - 120 ? 'right' : 'left'; ctx.fillText('Overhead now', lx + (lx > W - 120 ? -8 : 8), T + 12);
     const n = Math.floor(this.cur), frac = this.cur - n;
     const done = new Set(this.ORDER.slice(0, n));

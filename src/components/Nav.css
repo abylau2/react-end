@@ -18,9 +18,13 @@
 @media (max-width: 900px) {
   .nav__inner { flex-wrap: wrap; }
   .nav .nav__toggle { display: inline-grid; }
-  .nav__status { order: 2; margin-left: auto; }
+  .nav__status { order: 2; }
   .nav__user, .nav__inner > .btn, .nav__inner > .nav__avatar { order: 2; }
   .nav__name, .nav__status-text { display: none; }
+  .nav__status:has(.is-on) { display: none; }
+  .nav .nv-toggle { order: 2; margin-left: auto; width: 40px; padding: 0; justify-content: center; }
+  .nav .nv-toggle__dot { display: none; }
+  .nav .nv-toggle__eye { display: block; }
   .nav__links { order: 4; flex-basis: 100%; flex-direction: column; gap: 0; display: none; padding-bottom: 12px; }
   .nav__links.is-open { display: flex; }
   .nav--overlay .nav__links.is-open { background: rgba(6, 9, 19, 0.92); backdrop-filter: blur(12px); margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 12px; }

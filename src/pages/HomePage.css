@@ -24,6 +24,15 @@
 .star-card__light { font: 400 16px/1.45 var(--sans); color: #dce2f5; }
 .home-section { padding-top: 112px; }
 .home-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; margin-bottom: 28px; }
+.tchart-list { display: none; list-style: none; margin: 0; padding: 0; }
+.tchart-list__row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.tchart-list__time { width: 46px; flex: none; font-weight: 500; color: var(--accent); }
+.tchart-list .tchart-list__label { position: static; transform: none; width: auto; white-space: normal; }
+.tchart-list .ep { flex: none; }
+@media (max-width: 720px) {
+  .tchart-list { display: block; }
+  .tchart-scroll { display: none; }
+}
 .tchart-scroll { overflow-x: auto; overflow-y: hidden; margin: 0 -8px; padding: 0 8px 8px; }
 .tchart { position: relative; min-width: 880px; }
 .tchart__svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--sans); }
@@ -31,7 +40,7 @@
 .tchart__node .ep { transition: transform 0.5s var(--ease), box-shadow 0.4s; }
 .tchart__node:hover .ep, .tchart__node:focus-visible .ep { transform: scale(1.08); }
 .tchart__node:focus-visible { outline: none; }
-.tchart__label { position: absolute; width: 180px; display: flex; flex-direction: column; gap: 4px; }
+.tchart__label { position: absolute; width: max-content; max-width: 240px; white-space: nowrap; display: flex; flex-direction: column; gap: 4px; }
 .tchart__node--right .tchart__label { left: calc(100% + 22px); top: 50%; transform: translateY(-50%); }
 .tchart__node--left .tchart__label { right: calc(100% + 22px); top: 50%; transform: translateY(-50%); text-align: right; }
 .tchart__node--below .tchart__label { top: calc(100% + 18px); left: 50%; transform: translateX(-50%); text-align: center; }
@@ -53,8 +62,10 @@
 @keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
 @media (max-width: 640px) {
   .hero, .hero__content { min-height: 820px; }
-  .hero__readouts { grid-template-columns: 1fr 1fr; }
-  .hero__readouts dd { font-size: 17px; }
+  .hero__readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .hero__readouts dd { font-size: 16px; }
+  .hero__shade { background: linear-gradient(180deg, rgba(6, 9, 19, 0.6) 0%, rgba(6, 9, 19, 0.1) 18%, rgba(6, 9, 19, 0.55) 40%, rgba(6, 9, 19, 0.92) 100%); }
+  .hero__title, .hero__lede { text-shadow: 0 2px 18px rgba(6, 9, 19, 0.9); }
   .hero__hint { text-align: left; }
   .plan-preview__name { flex-basis: 110px; }
 }

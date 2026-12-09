@@ -114,7 +114,7 @@ export default function DashboardPage() {
         </p>
         <dl className="dash-stats__list">
           <div><dd className="num">{stats.pct}%</dd><dt>of the Messier list found</dt></div>
-          <div><dd className="num">{sLoading ? '…' : stats.sessions}</dd><dt>sessions planned</dt></div>
+          <div><dd className="num">{sLoading ? '…' : stats.sessions}</dd><dt>{stats.sessions === 1 ? 'session' : 'sessions'} planned</dt></div>
           <div><dd className="num">{fmtMinutes(stats.minutes)}</dd><dt>of viewing time planned</dt></div>
           <div><dd className="num">{stats.perNight}</dd><dt>new objects per night out</dt></div>
         </dl>

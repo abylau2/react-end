@@ -13,7 +13,7 @@ main:focus { outline: none; }
 .pager__num:hover { border-color: var(--line); }
 .pager__num[aria-current='page'] { border-color: var(--accent); color: var(--ink); background: var(--accent-wash); }
 .pager__gap { display: inline-grid; place-items: center; width: 28px; height: 44px; color: var(--ink-4); }
-.fav-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(6, 9, 19, 0.65); backdrop-filter: blur(6px); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: color 0.2s, transform 0.2s; }
+.fav-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(6, 9, 19, 0.82); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: color 0.2s, transform 0.2s; }
 .fav-btn[aria-pressed='true'] { color: #f29bb8; }
 .fav-btn:hover { transform: scale(1.08); }
 .obj-card { position: relative; display: flex; flex-direction: column; gap: 14px; content-visibility: auto; contain-intrinsic-size: auto 380px; }

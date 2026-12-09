@@ -26,7 +26,7 @@ export default function TonightChart({ items, night }) {
       const x = X(v.peakTime.getTime()), y = Y(v.peakAlt);
       // Labels go right unless near the edge or about to hit a neighbour; then left, then below.
       let side = x > R - 260 ? 'left' : 'right';
-      if (side === 'right' && items.some((o) => o.object.id !== object.id && (() => { const ox = X(o.night.peakTime.getTime()), oy = Y(o.night.peakAlt); return ox > x && ox - x < 260 && Math.abs(oy - y) < 70; })())) side = placed.some((p) => x - p.x < 240 && x > p.x && Math.abs(p.y - y) < 70) ? 'below' : 'left';
+      if (side === 'right' && items.some((o) => o.object.id !== object.id && (() => { const ox = X(o.night.peakTime.getTime()), oy = Y(o.night.peakAlt); return ox > x && ox - x < 330 && Math.abs(oy - y) < 90; })())) side = placed.some((p) => x - p.x < 330 && x > p.x && Math.abs(p.y - y) < 90) ? 'below' : 'left';
       placed.push({ x, y });
       const arc = v.samples.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.alt).toFixed(1)}`).join(' ');
       return { object, v, d, x, y, side, arc };
@@ -34,7 +34,23 @@ export default function TonightChart({ items, night }) {
     return { X, Y, ticks, moonFrom, moonTo, nodes };
   }, [items, night]);
 
+  const byPeak = [...geo.nodes].sort((a, b) => a.v.peakTime - b.v.peakTime);
   return (
+    <>
+    <ol className="tchart-list">
+      {byPeak.map((n) => (
+        <li key={n.object.id}>
+          <Link to={`/catalog/${n.object.id}`} className="tchart-list__row">
+            <span className="tchart-list__time num">{fmtTime(n.v.peakTime)}</span>
+            <Eyepiece object={n.object} style={{ width: 56, height: 56 }} />
+            <span className="tchart__label tchart-list__label">
+              <span className="tchart__name">{n.object.name || n.object.id}</span>
+              <span className="tchart__peak num">{n.object.id}, {n.v.peakAlt}° up at its highest</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ol>
     <div className="tchart-scroll">
       <div className="tchart" style={{ aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="tchart__svg">
@@ -73,5 +89,6 @@ export default function TonightChart({ items, night }) {
         ))}
       </div>
     </div>
+    </>
   );
 }

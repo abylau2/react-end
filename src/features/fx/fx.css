@@ -3,12 +3,12 @@
 .dome__half { position: absolute; top: 0; bottom: 0; width: 50.5%; background:
   repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 90px),
   linear-gradient(180deg, #11172e, #070a17 60%, #04060e); }
-.dome__half--l { left: 0; box-shadow: inset -2px 0 0 rgba(165, 177, 242, .45); animation: dome-l .9s cubic-bezier(.7, 0, .2, 1) both; }
-.dome__half--r { right: 0; box-shadow: inset 2px 0 0 rgba(165, 177, 242, .45); animation: dome-r .9s cubic-bezier(.7, 0, .2, 1) both; }
-.dome__slit { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(180deg, transparent, #c6cefa 30%, #fff 50%, #c6cefa 70%, transparent); box-shadow: 0 0 24px 6px rgba(165, 177, 242, .45); animation: slit .9s ease-out both; }
-@keyframes dome-l { 0%, 18% { transform: none; } 100% { transform: translateX(-102%); } }
-@keyframes dome-r { 0%, 18% { transform: none; } 100% { transform: translateX(102%); } }
-@keyframes slit { 0% { opacity: 1; transform: scaleX(1); } 30% { opacity: 1; transform: scaleX(6); } 100% { opacity: 0; transform: scaleX(40); } }
+.dome__half--l { left: 0; box-shadow: inset -2px 0 0 rgba(165, 177, 242, .45); animation: dome-l .52s cubic-bezier(.65, 0, .25, 1) both; will-change: transform; }
+.dome__half--r { right: 0; box-shadow: inset 2px 0 0 rgba(165, 177, 242, .45); animation: dome-r .52s cubic-bezier(.65, 0, .25, 1) both; will-change: transform; }
+.dome__slit { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(180deg, transparent, #c6cefa 30%, #fff 50%, #c6cefa 70%, transparent); animation: slit .45s ease-out both; will-change: transform, opacity; }
+@keyframes dome-l { 0%, 8% { transform: none; } 100% { transform: translateX(-102%); } }
+@keyframes dome-r { 0%, 8% { transform: none; } 100% { transform: translateX(102%); } }
+@keyframes slit { 0% { opacity: 1; transform: scaleX(1); } 30% { opacity: .9; transform: scaleX(8); } 100% { opacity: 0; transform: scaleX(24); } }
 
 /* Night vision: whole interface goes red, like an astronomer's red torch */
 html::before, html::after { content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
@@ -16,6 +16,7 @@ html.night::before { opacity: 1; backdrop-filter: grayscale(1) contrast(1.08); -
 html::after { background: radial-gradient(120% 100% at 50% 30%, #ff3b1f, #d41606 60%, #6e0901); mix-blend-mode: multiply; }
 html.night::after { opacity: 1; }
 .nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.nv-toggle__eye { display: none; }
 .nv-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
 .nv-toggle__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b1f; box-shadow: 0 0 0 0 rgba(255, 59, 31, 0); transition: box-shadow .4s; }
 .nv-toggle[aria-pressed='true'] { color: #ffd2c8; border-color: #ff3b1f; }
