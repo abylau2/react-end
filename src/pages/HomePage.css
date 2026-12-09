@@ -69,3 +69,6 @@
   .hero__hint { text-align: left; }
   .plan-preview__name { flex-basis: 110px; }
 }
+
+.home-rest { position: relative; }
+.home-rest > section { position: relative; z-index: 1; }

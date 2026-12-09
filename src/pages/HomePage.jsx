@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HeroSky from '../features/sky/HeroSky.jsx';
 import NightScrubber from '../features/sky/NightScrubber.jsx';
+import WarpIntro from '../features/fx/WarpIntro.jsx';
+import ConstellationTrail from '../features/fx/ConstellationTrail.jsx';
 import FxStage from '../features/sky/FxStage.jsx';
 import TonightChart from '../components/TonightChart.jsx';
 import Eyepiece from '../components/Eyepiece.jsx';
@@ -91,6 +93,7 @@ export default function HomePage() {
   }, [shownTime, peak]);
   const baseHeadline = useMemo(() => orionHeadline(night), [night]);
   const headline = scrub !== null ? scrubHeadline(scrub, peak) : baseHeadline;
+  const restRef = useRef(null);
   const star = sel !== null ? STARS[sel] : null;
   const total = data?.meta.total;
   const span = night.sunrise && night.sunset ? night.sunrise - night.sunset : 1;
@@ -98,6 +101,7 @@ export default function HomePage() {
 
   return (
     <>
+      <WarpIntro />
       <section className="hero">
         <HeroSky label="Night sky over Almaty with the constellation Orion. Click the ringed stars Betelgeuse or Rigel to read about them." offset={offset} onSelect={(i) => { setSel(i); setSelKey((k) => k + 1); }} />
         <div className="hero__shade" aria-hidden="true" />
@@ -138,6 +142,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="home-rest" ref={restRef}>
+      <ConstellationTrail rootRef={restRef} />
       <section className="container home-section">
         <div className="home-section__head">
           <div>
@@ -179,6 +185,7 @@ export default function HomePage() {
           </ol>
         </div>
       </section>
+      </div>
     </>
   );
 }

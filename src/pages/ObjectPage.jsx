@@ -131,7 +131,7 @@ export default function ObjectPage() {
     <div className="container page">
       <Link className="link" to="/catalog" viewTransition state={{ fly: true }}>Back to catalog</Link>
       <div className="obj-hero">
-        <ObjectScope key={obj.id} object={obj} credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
+        <ObjectScope key={obj.id} object={obj} depth credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
         <div className="obj-hero__body">
           <div>
             <p className="muted">{obj.id}{obj.ngc ? `, ${obj.ngc}` : ''}</p>

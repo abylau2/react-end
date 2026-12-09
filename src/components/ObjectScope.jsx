@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import Eyepiece from './Eyepiece.jsx';
+import { DepthPhoto } from '../features/fx/depthPhoto.js';
 
 function Reticle() {
   const ticks = Array.from({ length: 72 }, (_, k) => {
@@ -13,11 +15,34 @@ function Reticle() {
   );
 }
 
-/** The big eyepiece on an object page; its picture is the target of the fly-in from the catalog. */
-export default function ObjectScope({ object, credit, alt }) {
+/**
+ * The big eyepiece on an object page; its picture is the target of the fly-in from the catalog.
+ * With `depth`, the stars in the photo are lifted onto layers that shift with the pointer.
+ */
+export default function ObjectScope({ object, credit, alt, depth = false }) {
+  const figRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!depth || !object.image) return undefined;
+    const engine = new DepthPhoto(canvasRef.current, object.image, { onReady: () => setReady(true) });
+    const move = (e) => {
+      const r = figRef.current?.getBoundingClientRect();
+      if (!r) return;
+      engine.point((e.clientX - r.left - r.width / 2) / (r.width * 0.6), (e.clientY - r.top - r.height / 2) / (r.height * 0.6));
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => { window.removeEventListener('pointermove', move); engine.destroy(); };
+  }, [depth, object.image]);
+
   return (
-    <figure className="obj-hero__figure scope">
-      <div className="obj-hero__view"><Eyepiece object={object} style={{ width: '100%', height: '100%' }} alt={alt} /></div>
+    <figure ref={figRef} className={`obj-hero__figure scope ${ready ? 'has-depth' : ''}`}>
+      <div className="obj-hero__view">
+        <Eyepiece object={object} style={{ width: '100%', height: '100%' }} alt={alt} />
+        {depth && <canvas ref={canvasRef} className="scope__depth" aria-hidden="true" />}
+        <span className="scope__glare" aria-hidden="true" />
+      </div>
       <Reticle />
       {credit && <figcaption className="obj-hero__credit">Image: {credit}</figcaption>}
     </figure>
