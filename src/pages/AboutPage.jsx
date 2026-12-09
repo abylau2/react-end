@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import NightDial from '../components/NightDial.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import './AboutPage.css';
@@ -50,6 +51,11 @@ export default function AboutPage() {
           </Reveal>
         ))}
       </div>
+      <section className="about__dial">
+        <h2 className="section-title">Try it: one object, one night</h2>
+        <p className="muted">Drag the time. When the line crosses 30°, the object is high enough to be worth a telescope.</p>
+        <NightDial />
+      </section>
       <section className="about__steps">
         <h2 className="section-title">How tonight is worked out</h2>
         <ol>
