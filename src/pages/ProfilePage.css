@@ -32,7 +32,7 @@
 .log__obj > span:last-child { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .log__name { font: 400 24px/1.05 var(--serif); }
 .log__note { flex: 2 1 320px; min-width: 0; }
-.log__text { font: italic 400 19px/1.4 var(--serif); color: #dce2f5; text-wrap: pretty; }
+.log__text { font: 400 18px/1.45 var(--serif); color: #dce2f5; text-wrap: pretty; }
 .log__actions { margin-top: 10px; display: flex; gap: 20px; font-size: 14px; }
 .log__form { display: flex; flex-direction: column; gap: 10px; }
 .log__form-actions { display: flex; gap: 10px; flex-wrap: wrap; }

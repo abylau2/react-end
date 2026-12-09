@@ -6,7 +6,7 @@
 .obj-hero__credit { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; font-size: 12px; color: var(--ink-4); }
 .obj-hero__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
 .obj-hero__title { margin-top: 6px; font-weight: 300; font-size: clamp(48px, 5.6vw, 84px); line-height: 0.95; letter-spacing: -0.02em; }
-.obj-hero__line { margin-top: 18px; max-width: 30em; font: italic 400 21px/1.4 var(--serif); color: #dce2f5; }
+.obj-hero__line { margin-top: 18px; max-width: 30em; font: 400 20px/1.45 var(--serif); color: #dce2f5; }
 .obj-actions { display: flex; flex-direction: column; gap: 20px; max-width: 520px; }
 .obj-actions__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .obj-add { display: flex; flex-direction: column; gap: 10px; }

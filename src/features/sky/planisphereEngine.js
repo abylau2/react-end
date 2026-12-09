@@ -222,7 +222,7 @@ export class PlanisphereEngine {
     // engraving on the cover, above the window
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const ty = cy - Rd * .62;
-    ctx.fillStyle = 'rgba(198,206,250,.55)'; ctx.font = 'italic 400 ' + Math.round(R * .085) + 'px "Spectral", Georgia, serif'; ctx.fillText('Zenith planisphere', cx, ty);
+    ctx.fillStyle = 'rgba(198,206,250,.55)'; ctx.font = '500 ' + Math.round(R * .07) + 'px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillText('Zenith planisphere', cx, ty);
     ctx.fillStyle = 'rgba(198,206,250,.35)'; ctx.font = '600 ' + Math.max(8, Math.round(R * .03)) + 'px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText('FOR LATITUDE 43° NORTH  ·  ALMATY', cx, ty + R * .075);
     ctx.fillText('TURN THE DISC TO SET DATE AND TIME', cx, ty + R * .12);

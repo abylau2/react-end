@@ -7,6 +7,8 @@ import './Planisphere.css';
 
 const OBJECTS = MESSIER_LITE.map(([id, name, ra, dec]) => ({ id, name, ra, dec }));
 const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: SITE.timeZone });
+const dayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: SITE.timeZone });
+const clockFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: SITE.timeZone });
 
 /** A planisphere for Almaty: drag the star wheel to any hour, tap a pink ring to open that Messier object. */
 export default function Planisphere() {
@@ -58,7 +60,7 @@ export default function Planisphere() {
       </div>
       <figcaption className="plani__cap">
         <div className="plani__time">
-          <span className="plani__when">{label}</span>
+          <span className="plani__when"><span>{dayFmt.format(shown.date)}</span><span className="plani__clock">{clockFmt.format(shown.date)}</span></span>
           {Math.abs(offH) > 0.05 && <button type="button" className="plani__now" onClick={() => engRef.current.now()}>Back to now</button>}
         </div>
         <p className="plani__up">
