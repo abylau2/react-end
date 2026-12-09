@@ -11,7 +11,7 @@
 .sessions__detail { flex: 999 1 560px; min-width: 0; }
 .session-panel__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
 .session-panel__title { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.05; }
-.session-panel__meta { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+.session-panel__meta { margin-bottom: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-3); max-width: 40em; }
 .session-panel__notes { margin-top: 10px; max-width: 36em; font-size: 15px; line-height: 1.55; color: var(--ink-3); }
 .session-panel__actions { display: flex; align-items: center; gap: 20px; }
 .session-confirm { margin-top: 24px; flex-wrap: wrap; align-items: center; }
@@ -43,7 +43,7 @@
 .plan__peak { font-size: 12px; color: var(--ink-3); }
 .plan__bar { flex: 1; min-width: 120px; position: relative; height: 22px; border-radius: 4px; background: rgba(152, 162, 195, 0.1); overflow: hidden; }
 .plan__moon { position: absolute; top: 0; bottom: 0; right: 0; background: rgba(237, 239, 247, 0.09); }
-.plan__fill { position: absolute; top: 5px; height: 12px; border-radius: 6px; background: var(--accent); transform-origin: left; animation: grow 1s var(--ease) both; }
+.plan__fill { position: absolute; top: 5px; height: 12px; border-radius: 6px; background: rgba(237, 239, 247, .5); transform-origin: left; animation: grow 1s var(--ease) both; }
 .plan__row.is-done .plan__fill { background: var(--ok); }
 .plan__low { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--rose); }
 .plan__flags { flex: 0 0 84px; text-align: right; }
@@ -59,3 +59,7 @@
   .plan__obj { flex: 1 1 200px; }
   .plan__bar { flex: 1 1 100%; order: 5; }
 }
+
+.sessions__new { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 15px; transition: color .2s; }
+.sessions__new:hover { color: var(--ink); }
+.sessions__new span { font-size: 20px; color: var(--accent); }

@@ -5,7 +5,7 @@ import { SkyChartEngine } from './skyChartEngine.js';
  * All-sky chart of the Messier list. Props: objects (catalog summaries), order (Messier numbers as logged),
  * target (how many of `order` to show), family (g|c|o|n to highlight), onPick(object) when a point is clicked.
  */
-const SkyChart = forwardRef(function SkyChart({ objects, order, target, family, onCount, onPick }, ref) {
+const SkyChart = forwardRef(function SkyChart({ objects, order, target, family, focus, onHover, onCount, onPick }, ref) {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const [tip, setTip] = useState(null);
@@ -21,6 +21,7 @@ const SkyChart = forwardRef(function SkyChart({ objects, order, target, family, 
   useEffect(() => { engineRef.current?.setData(objects, order); }, [objects, order]);
   useEffect(() => { if (target !== undefined) engineRef.current?.setTarget(target); }, [target]);
   useEffect(() => { engineRef.current?.setFamily(family || null); }, [family]);
+  useEffect(() => { engineRef.current?.setFocus(focus || null); }, [focus]);
   useImperativeHandle(ref, () => ({ replay: () => engineRef.current?.replay() }), []);
 
   const objAt = (e) => {
@@ -37,8 +38,8 @@ const SkyChart = forwardRef(function SkyChart({ objects, order, target, family, 
         className="skychart__canvas"
         role="img"
         aria-label={`Chart of the sky with all ${objects.length} Messier objects. ${order.length} are in your log and joined by a line in the order you found them.`}
-        onPointerMove={(e) => { const t = objAt(e); setTip(t); canvasRef.current.style.cursor = t ? 'pointer' : 'default'; }}
-        onPointerLeave={() => setTip(null)}
+        onPointerMove={(e) => { const t = objAt(e); setTip(t); onHover?.(t?.object?.number ?? null); canvasRef.current.style.cursor = t ? 'pointer' : 'default'; }}
+        onPointerLeave={() => { setTip(null); onHover?.(null); }}
         onClick={(e) => { const t = objAt(e); if (t?.object) onPick?.(t.object); }}
       />
       {tip?.object && (

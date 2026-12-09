@@ -1,17 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AtlasSymbol from '../components/AtlasSymbol.jsx';
 import { Link } from 'react-router-dom';
 import ObjectCard from '../components/ObjectCard.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { ErrorState, EmptyState } from '../components/States.jsx';
-import { useCatalogQuery, PAGE_SIZES, SORTS } from '../hooks/useCatalogQuery.js';
+import { useCatalogQuery, PAGE_SIZES } from '../hooks/useCatalogQuery.js';
 import { useUserData } from '../context/UserDataContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { TYPE_LABELS, SEASON_LABELS } from '../utils/format.js';
+import { TYPE_LABELS, fmtMag, fmtSize, fmtTime } from '../utils/format.js';
+import { storage } from '../services/storage.js';
+import FlyLink from '../features/fly/FlyLink.jsx';
 import { clearCatalogCache } from '../services/objectsApi.js';
 import './CatalogPage.css';
 
-const MAGS = [['', 'Any brightness'], ['5', 'Brighter than 5'], ['7', 'Brighter than 7'], ['8', 'Brighter than 8'], ['9', 'Brighter than 9']];
+// months on the season ruler; each belongs to the season the catalog files it under
+const MONTHS = [['J', 'winter'], ['F', 'winter'], ['M', 'spring'], ['A', 'spring'], ['M', 'spring'], ['J', 'summer'], ['J', 'summer'], ['A', 'summer'], ['S', 'autumn'], ['O', 'autumn'], ['N', 'autumn'], ['D', 'winter']];
+const SEASON_TEXT = { winter: 'December to February', spring: 'March to May', summer: 'June to August', autumn: 'September to November' };
+// sort tabs: each picks a field and the direction that makes sense for it
+const TABS = [['number', 'asc', 'Number'], ['size', 'desc', 'Size on the sky'], ['magnitude', 'asc', 'Brightest'], ['distance', 'asc', 'Nearest']];
+const MAG_ANY = 10;
 const SIZES = [['', 'Any size'], ['5', 'At least 5′'], ['10', 'At least 10′'], ['20', 'At least 20′'], ['60', 'At least 1°']];
 
 export default function CatalogPage() {
@@ -20,6 +27,11 @@ export default function CatalogPage() {
   const { isGuest, observedIds } = useUserData();
   const [guestNote, setGuestNote] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState(() => storage.get('catalogView', 'pictures'));
+  useEffect(() => { storage.set('catalogView', view); }, [view]);
+  const [mag, setMag] = useState(query.magMax ?? MAG_ANY);
+  useEffect(() => { setMag(query.magMax ?? MAG_ANY); }, [query.magMax]);
+  const commitMag = () => update({ magMax: Number(mag) >= MAG_ANY ? '' : String(mag) });
   const facets = data?.facets;
   const toggleType = (t) => update({ type: query.types.includes(t) ? query.types.filter((x) => x !== t) : [...query.types, t] });
 
@@ -28,7 +40,7 @@ export default function CatalogPage() {
       <header className="catalog-head">
         <div>
           <h1 className="page-title">Messier catalog</h1>
-          <p className="lede">110 deep-sky objects. Search runs on the server, and the address bar keeps your filters so you can share or bookmark them.</p>
+          <p className="lede">All 110 objects Charles Messier listed. Each picture is drawn at the size the object covers on the sky.</p>
         </div>
       </header>
 
@@ -43,7 +55,7 @@ export default function CatalogPage() {
           </button>
           <div id="catalog-filters" className="filters__body">
           <fieldset className="filters__group">
-            <legend className="field__label">Type</legend>
+            <legend className="field__label">Kind</legend>
             <div className="atlas-key">
               {(facets?.types || Object.keys(TYPE_LABELS)).map((t) => (
                 <button key={t} type="button" className="atlas-key__item" aria-pressed={query.types.includes(t)} onClick={() => toggleType(t)}>
@@ -53,12 +65,15 @@ export default function CatalogPage() {
             </div>
           </fieldset>
           <fieldset className="filters__group">
-            <legend className="field__label">Best season</legend>
-            <div className="chips">
-              {['winter', 'spring', 'summer', 'autumn'].map((s) => (
-                <button key={s} type="button" className="chip" aria-pressed={query.season === s} onClick={() => update({ season: query.season === s ? '' : s })}>{SEASON_LABELS[s]}</button>
+            <legend className="field__label">Best in</legend>
+            <div className="season-ruler">
+              {MONTHS.map(([m, s], i) => (
+                <button key={i} type="button" className={`season-ruler__m ${query.season === s ? 'is-on' : ''}`} aria-pressed={query.season === s} aria-label={`${SEASON_TEXT[s]}${query.season === s ? ', selected' : ''}`} onClick={() => update({ season: query.season === s ? '' : s })}>
+                  <span className="season-ruler__bar" aria-hidden="true" />{m}
+                </button>
               ))}
             </div>
+            <p className="filters__hint">{query.season ? `Best ${SEASON_TEXT[query.season]}. Click again to clear.` : 'Click a month to see what is best then.'}</p>
           </fieldset>
           <div className="field">
             <label className="field__label" htmlFor="f-con">Constellation</label>
@@ -69,10 +84,11 @@ export default function CatalogPage() {
           </div>
           <div className="filters__pair">
             <div className="field">
-              <label className="field__label" htmlFor="f-mag">Brightness</label>
-              <select id="f-mag" className="field__input" value={query.magMax ?? ''} onChange={(e) => update({ magMax: e.target.value })}>
-                {MAGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
+              <label className="field__label" htmlFor="f-mag">{Number(mag) >= MAG_ANY ? 'Any brightness' : `Brighter than magnitude ${mag}`}</label>
+              <input id="f-mag" type="range" className="mag-scale" min="4" max={MAG_ANY} step="1" value={mag}
+                onChange={(e) => setMag(Number(e.target.value))} onPointerUp={commitMag} onKeyUp={commitMag} onBlur={commitMag}
+                aria-valuetext={Number(mag) >= MAG_ANY ? 'Any brightness' : `Brighter than magnitude ${mag}`} />
+              <span className="mag-scale__ends" aria-hidden="true"><span>Bright</span><span>Faint</span></span>
             </div>
             <div className="field">
               <label className="field__label" htmlFor="f-size">Apparent size</label>
@@ -91,22 +107,19 @@ export default function CatalogPage() {
 
         <section className="results" aria-label="Results" aria-busy={loading}>
           {isGuest && guestNote && (
-            <div className="notice catalog__guest" role="note">
-              <span style={{ flex: 1 }}>You're browsing as a guest. Favorites stay on this device until you log in, then they move to your account.</span>
-              <Link className="link" to="/login" state={{ from: '/catalog' }}>Log in</Link>
-              <button type="button" className="icon-btn" aria-label="Dismiss guest notice" onClick={() => setGuestNote(false)}>×</button>
-            </div>
+            <p className="catalog__guest" role="note">
+              Favorites you save as a guest stay on this device. <Link className="link" to="/login" state={{ from: '/catalog' }}>Log in</Link> to keep them in your account.
+              <button type="button" className="icon-btn" aria-label="Dismiss guest note" onClick={() => setGuestNote(false)}>×</button>
+            </p>
           )}
           <div className="results__bar">
             <p className="num" aria-live="polite">{data ? `${data.meta.total} of 110 objects` : 'Loading'}{loading && data ? ', updating' : ''}</p>
-            <div className="results__sort">
-              <label htmlFor="f-sort" className="muted">Sort by</label>
-              <select id="f-sort" className="field__input" value={query.sort} onChange={(e) => update({ sort: e.target.value })}>
-                {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-              </select>
-              <button type="button" className="btn btn--small" onClick={() => update({ order: query.order === 'asc' ? 'desc' : 'asc' })} aria-label={`Order: ${query.order === 'asc' ? 'ascending' : 'descending'}. Switch`}>
-                {query.order === 'asc' ? 'Ascending' : 'Descending'}
-              </button>
+            <div className="results__sort" role="group" aria-label="Order">
+              {TABS.map(([sort, order, label]) => (
+                <button key={sort} type="button" className="text-tab" aria-pressed={query.sort === sort} onClick={() => update({ sort, order })}>{label}</button>
+              ))}
+              <span className="results__sep" aria-hidden="true" />
+              <button type="button" className="text-tab" aria-pressed={view === 'table'} onClick={() => setView(view === 'table' ? 'pictures' : 'table')}>As a table</button>
             </div>
           </div>
 
@@ -122,9 +135,30 @@ export default function CatalogPage() {
             ) : (
               <>
                 {error && <p className="notice notice--error" role="alert">Showing the last results: {error.message}</p>}
-                <div className={`grid ${loading ? 'is-loading' : ''}`}>
-                  {data.data.map((o) => <ObjectCard key={o.id} object={o} observed={observedIds.has(o.id)} />)}
-                </div>
+                {view === 'table' ? (
+                  <div className={`cat-table-wrap ${loading ? 'is-loading' : ''}`}>
+                    <table className="cat-table">
+                      <thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Constellation</th><th scope="col" className="r">Magnitude</th><th scope="col" className="r">Size</th>{data.data.some((o) => o.tonight) && <th scope="col" className="r">Highest tonight</th>}</tr></thead>
+                      <tbody>
+                        {data.data.map((o) => (
+                          <tr key={o.id} className={observedIds.has(o.id) ? 'is-seen' : ''}>
+                            <th scope="row"><FlyLink object={o} className="mnum cat-table__num">{o.id}</FlyLink></th>
+                            <td>{o.name || '—'}</td>
+                            <td><span className="cat-table__kind"><AtlasSymbol type={o.type} size={14} filled={observedIds.has(o.id)} />{o.typeLabel}</span></td>
+                            <td>{o.constellation}</td>
+                            <td className="r num">{fmtMag(o.magnitude)}</td>
+                            <td className="r num">{fmtSize(o.size)}</td>
+                            {data.data.some((x) => x.tonight) && <td className="r num">{o.tonight ? `${fmtTime(o.tonight.peakTime)}, ${o.tonight.peakAlt}°` : '—'}</td>}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className={`grid ${loading ? 'is-loading' : ''}`}>
+                    {data.data.map((o) => <ObjectCard key={o.id} object={o} observed={observedIds.has(o.id)} />)}
+                  </div>
+                )}
                 <div className="results__foot">
                   <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={(p) => { update({ page: String(p) }, { resetPage: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
                   <label className="results__size">

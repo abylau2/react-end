@@ -15,10 +15,13 @@
   --accent-ink: #0b1030;
   --accent-wash: rgba(165, 177, 242, 0.1);
   --rose: #e7a9c8;
+  /* red light: used only for things happening now */
+  --now: #ff6a4d;
   --ok: #6fd3a0;
   --err: #f2a093;
   --display: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   --gutter: clamp(20px, 5.5vw, 80px);
   --maxw: 1360px;

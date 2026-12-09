@@ -12,12 +12,10 @@ export default function SessionsPage() {
   const { sessions, loading, error, reload } = api;
   return (
     <div className="container page">
-      <div className="sessions-head">
-        <h1 className="page-title">Sessions</h1>
-        <Link className="btn" to="/sessions/new">New session</Link>
-      </div>
+      <h1 className="sr-only">Sessions</h1>
       <div className="sessions">
         <nav className="sessions__list" aria-label="Your sessions">
+          <Link className="sessions__new" to="/sessions/new"><span aria-hidden="true">+</span> Plan a new night</Link>
           {loading ? (
             <div role="status" aria-label="Loading your sessions">
               {[0, 1, 2].map((i) => <div key={i} className="sessions__skel"><div className="skeleton" style={{ height: 20, width: '70%' }} /><div className="skeleton" style={{ height: 12, width: '45%', marginTop: 10 }} /></div>)}

@@ -55,8 +55,10 @@ export default function DashboardPage() {
     return { count: upto.length, pct: Math.round((upto.length / 110) * 100), sessions: pastSessions.length, minutes, nights, perNight: nights ? (upto.length / nights).toFixed(1) : '0', fam, best };
   }, [upto, sessions, objects, months, month]);
   const lead = stats.fam.slice().sort((a, b) => b.n - a.n)[0];
-  const todo = (tonight.data?.data || []).filter((o) => !observedIds.has(o.id)).slice(0, 4);
+  const todo = (tonight.data?.data || []).filter((o) => !observedIds.has(o.id)).slice(0, 6);
   const famCode = family ? FAM_CODE[family] : null;
+  const [focus, setFocus] = useState(null);
+  const [chartHover, setChartHover] = useState(null);
 
   if (catalog.error && !catalog.data) return <div className="container page"><ErrorState error={catalog.error} onRetry={catalog.reload} /></div>;
 
@@ -70,9 +72,32 @@ export default function DashboardPage() {
       <div className="dash-chart">
         <div className="dash-chart__count" aria-hidden="true"><span className="num">{shown}</span><span>of 110 found</span></div>
         {objects.length ? (
-          <SkyChart ref={chartRef} objects={objects} order={order} target={month === 'all' ? order.length : upto.length} family={famCode} onCount={setShown} onPick={(o) => navigate(`/catalog/${o.id}`)} />
+          <SkyChart ref={chartRef} objects={objects} order={order} target={month === 'all' ? order.length : upto.length} family={famCode} focus={focus} onHover={setChartHover} onCount={setShown} onPick={(o) => navigate(`/catalog/${o.id}`)} />
         ) : <div className="skeleton" style={{ position: 'absolute', inset: 0 }} role="status" aria-label="Loading chart" />}
       </div>
+
+      <section className="dash-todo">
+        <h2 className="section-title">Still to find tonight</h2>
+        <p className="muted" style={{ marginTop: 6 }}>Above 30° tonight and not in your log yet, with the time each is highest. Point at a row to find it on the chart.</p>
+        {tonight.error ? <ErrorState error={tonight.error} onRetry={tonight.reload} />
+          : !tonight.data ? <div className="skeleton" style={{ height: 120, marginTop: 20 }} />
+          : todo.length === 0 ? <EmptyState title="You've seen everything that's up tonight">Try another night, or a session at a darker site.</EmptyState>
+          : (
+            <ul className="dash-todo__list">
+              {todo.map((o) => (
+                <li key={o.id} className={chartHover === o.number ? 'is-hot' : ''} onPointerEnter={() => setFocus(o.number)} onPointerLeave={() => setFocus(null)} onFocus={() => setFocus(o.number)} onBlur={() => setFocus(null)}>
+                  <Link to={`/catalog/${o.id}`} className="dash-todo__obj">
+                    <Eyepiece object={o} size={56} />
+                    <span className="dash-todo__num mnum">{o.id}</span>
+                    <span className="dash-todo__name">{o.name || o.constellation}</span>
+                  </Link>
+                  <span className="dash-todo__when num">{fmtTime(o.tonight.peakTime)}</span>
+                  <span className="dash-todo__alt num">{o.tonight.peakAlt}°</span>
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>
 
       <div className="dash-controls">
         <div className="dash-months">
@@ -80,7 +105,7 @@ export default function DashboardPage() {
             <h2 className="dash-h2">Month by month</h2>
             <button type="button" className="btn btn--small" onClick={() => { setMonth('all'); chartRef.current?.replay(); }} disabled={!order.length}>Replay the trail</button>
           </div>
-          {months.length ? (
+          {months.length >= 3 ? (
             <div className="dash-bars" role="group" aria-label="Filter by month">
               {months.map(([k, n]) => (
                 <button key={k} type="button" className="dash-bar" aria-pressed={month === k} onClick={() => setMonth(month === k ? 'all' : k)} aria-label={`${monthLabel(k)}: ${n} new objects. Show the log up to this month`}>
@@ -91,7 +116,8 @@ export default function DashboardPage() {
               ))}
               <button type="button" className="dash-bar dash-bar--all" aria-pressed={month === 'all'} onClick={() => setMonth('all')}><span>All months</span></button>
             </div>
-          ) : <p className="muted">Log an object and your months appear here.</p>}
+          ) : months.length ? <p className="dash-months__line">{months.length === 1 ? `All ${months[0][1]} found in ${monthLabel(months[0][0])}.` : `${months[0][1]} in ${monthLabel(months[0][0])} and ${months[1][1]} in ${monthLabel(months[1][0])}.`} The chart by month appears once your log spans three months.</p>
+            : <p className="muted">Log an object and your months appear here.</p>}
         </div>
         <div className="dash-types">
           <h2 className="dash-h2">By kind</h2>
@@ -122,26 +148,6 @@ export default function DashboardPage() {
         </p>
       </section>
 
-      <section className="dash-todo">
-        <h2 className="section-title">Still to find tonight</h2>
-        <p className="muted" style={{ marginTop: 6 }}>Above 30° tonight and not in your log yet.</p>
-        {tonight.error ? <ErrorState error={tonight.error} onRetry={tonight.reload} />
-          : !tonight.data ? <div className="skeleton" style={{ height: 120, marginTop: 20 }} />
-          : todo.length === 0 ? <EmptyState title="You've seen everything that's up tonight">Try another night, or a session at a darker site.</EmptyState>
-          : (
-            <ul className="dash-todo__list">
-              {todo.map((o) => (
-                <li key={o.id}>
-                  <Link to={`/catalog/${o.id}`} className="dash-todo__obj">
-                    <Eyepiece object={o} size={96} />
-                    <span><span className="dash-todo__name">{o.name || o.id}</span><span className="muted num">{o.id}, highest at {fmtTime(o.tonight.peakTime)}, {o.tonight.peakAlt}°</span></span>
-                  </Link>
-                  <Link className="link" to={`/catalog/${o.id}`}>Add to a session</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-      </section>
     </div>
   );
 }

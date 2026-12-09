@@ -1,12 +1,17 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { storage } from '../services/storage.js';
 
 /** "New version available" (cache invalidation) and "Install Zenith" prompts. */
 export default function PwaPrompts() {
   const { needRefresh: [needRefresh, setNeedRefresh], offlineReady: [offlineReady, setOfflineReady], updateServiceWorker } = useRegisterSW();
   const { canInstall, install } = useInstallPrompt();
   const [hideInstall, setHideInstall] = useState(false);
+  // the offline note is shown once ever, not on every visit
+  const [seenOffline] = useState(() => storage.get('offlineNoted', false));
+  const closeOffline = () => setOfflineReady(false);
+  useEffect(() => { if (offlineReady) storage.set('offlineNoted', true); }, [offlineReady]);
 
   return (
     <div className="pwa-prompts" aria-live="polite">
@@ -17,10 +22,10 @@ export default function PwaPrompts() {
           <button type="button" className="icon-btn" aria-label="Later" onClick={() => setNeedRefresh(false)}>×</button>
         </div>
       )}
-      {offlineReady && !needRefresh && (
+      {offlineReady && !needRefresh && !seenOffline && (
         <div className="pwa-card" role="status">
           <span>Zenith is saved on this device and works offline.</span>
-          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setOfflineReady(false)}>×</button>
+          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={closeOffline}>×</button>
         </div>
       )}
       {canInstall && !hideInstall && (

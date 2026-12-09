@@ -4,7 +4,6 @@ import Nav from '../components/Nav.jsx';
 import Footer from '../components/Footer.jsx';
 import OfflineBanner from '../components/OfflineBanner.jsx';
 import PwaPrompts from '../components/PwaPrompts.jsx';
-import DemoBanner from '../components/DemoBanner.jsx';
 import DomeShutter from '../features/fx/DomeShutter.jsx';
 import ConstellationTrail from '../features/fx/ConstellationTrail.jsx';
 import { PageLoader } from '../components/States.jsx';
@@ -19,7 +18,6 @@ export default function RootLayout() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div className={home ? 'top-overlay' : undefined}>
-        <DemoBanner />
         <Nav overlay={home} />
       </div>
       <main id="main" tabIndex={-1} ref={mainRef} className="has-margin-trail">

@@ -6,6 +6,9 @@
   transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.3s;
 }
 .btn:hover { border-color: var(--ink); }
+/* secondary actions read as text, so each screen has one filled button */
+.btn:not(.btn--primary):not(.btn--danger) { border-color: transparent; padding: 0 2px; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.btn:not(.btn--primary):not(.btn--danger):hover { text-decoration-color: var(--ink); border-color: transparent; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .btn--primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); box-shadow: 0 10px 30px rgba(165, 177, 242, 0.25); }
@@ -96,3 +99,4 @@ a:hover > .ep, a:focus-visible > .ep, .ep-hover:hover .ep {
 /* star-atlas symbols */
 .atlas-sym { flex: none; display: inline-block; vertical-align: -3px; color: var(--ink-3); overflow: visible; }
 .atlas-sym.is-filled { color: var(--accent); }
+.now-clock { font-size: 13px; color: var(--now); white-space: nowrap; }

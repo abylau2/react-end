@@ -75,8 +75,11 @@ export default function SessionDetailPage() {
     <div className="session-panel">
       <div className="session-panel__head">
         <div>
+          <p className="session-panel__meta num">
+            {fmtDateStr(session.date)}, from {session.startTime}{session.location ? `, ${session.location}` : ''}.{' '}
+            {night.sunset ? `Sunset ${fmtTime(night.sunset)}, dark ${fmtTime(night.darkStart)} to ${fmtTime(night.darkEnd)}, Moon ${Math.round(night.moonIllumination * 100)}% lit.` : ''}
+          </p>
           <h2 className="session-panel__title">{session.name}</h2>
-          <p className="session-panel__meta num">{fmtDateStr(session.date)}, from {session.startTime}{session.location ? `, ${session.location}` : ''}</p>
           {session.notes && <p className="session-panel__notes">{session.notes}</p>}
         </div>
         {mode === 'view' && (
@@ -105,8 +108,7 @@ export default function SessionDetailPage() {
         <div className="plan__head">
           <h3 className="plan__title">Observing order</h3>
           <p className="muted">
-            {night.sunset ? `Sunset ${fmtTime(night.sunset)}, dark ${fmtTime(night.darkStart)} to ${fmtTime(night.darkEnd)}, Moon ${Math.round(night.moonIllumination * 100)}% lit.` : ''}
-            {plan.targets.length ? ` ${done} of ${plan.targets.length} observed, ${fmtMinutes(session.plannedMinutes || 0)} of viewing above 30°.` : ''}
+            {plan.targets.length ? `${done} of ${plan.targets.length} seen, ${fmtMinutes(session.plannedMinutes || 0)} of viewing above 30°. Tick each one off as you find it.` : ''}
           </p>
         </div>
         {plan.loading ? (

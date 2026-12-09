@@ -5,7 +5,7 @@
 .obj-hero__reticle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: ep-spin 240s linear infinite; pointer-events: none; }
 .obj-hero__credit { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; font-size: 12px; color: var(--ink-4); }
 .obj-hero__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
-.obj-hero__title { margin-top: 6px; font-weight: 300; font-size: clamp(48px, 5.6vw, 84px); line-height: 0.95; letter-spacing: -0.02em; }
+.obj-hero__title { margin-top: 14px; font-weight: 500; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; letter-spacing: -0.01em; }
 .obj-hero__line { margin-top: 18px; max-width: 30em; font: 400 20px/1.45 var(--sans); color: #dce2f5; }
 .obj-actions { display: flex; flex-direction: column; gap: 20px; max-width: 520px; }
 .obj-actions__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
@@ -28,3 +28,21 @@
 .scope.has-depth .scope__glare { opacity: 1; }
 .fact-type { display: inline-flex; align-items: center; gap: 8px; }
 .fact-type .atlas-sym { color: var(--accent); }
+.nstrip { display: flex; flex-direction: column; gap: 8px; }
+.nstrip__plot { position: relative; height: 120px; border-bottom: 1px solid var(--line); }
+.nstrip__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nstrip__axis { position: absolute; left: 0; transform: translateY(-120%); font-size: 11px; color: var(--ink-4); }
+.nstrip__peak { position: absolute; width: 0; height: 0; }
+.nstrip__peak-dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.nstrip__peak-text { position: absolute; left: 0; bottom: 10px; transform: translateX(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.nstrip__now { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 1.5px solid var(--now); }
+.nstrip__now-text { position: absolute; left: 7px; top: 0; font-size: 12px; color: var(--now); white-space: nowrap; }
+.nstrip__ticks { position: relative; height: 16px; font-size: 12px; color: var(--ink-4); }
+.nstrip__ticks span { position: absolute; transform: translateX(-50%); }
+.nstrip__note { font-size: 12px; color: var(--ink-4); }
+.nstrip__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.nstrip__head h2 { font-size: 20px; font-weight: 500; }
+.obj-num { font-size: clamp(88px, 9vw, 136px); line-height: .84; color: var(--ink); }
+.obj-story { max-width: 32em; font-size: 18px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.obj-story .atlas-sym { color: var(--accent); margin-right: 8px; }
+.scope__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

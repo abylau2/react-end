@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import NowClock from './NowClock.jsx';
 import Wordmark from './Wordmark.jsx';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -35,6 +36,7 @@ export default function Nav({ overlay = false }) {
         <nav id="main-nav" aria-label="Main" className={`nav__links ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)}>
           {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end}>{l.label}</NavLink>)}
         </nav>
+        <NowClock />
         <button type="button" className="nv-toggle" aria-pressed={night} aria-label="Night vision" onClick={toggleNightVision} title="Red light keeps your eyes dark-adapted at the telescope. Shortcut: N">
           <span className="nv-toggle__dot" aria-hidden="true" />
           <svg className="nv-toggle__eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" fill="#ff3b1f" stroke="none" /></svg>

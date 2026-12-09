@@ -23,6 +23,8 @@ export class SkyChartEngine {
   setTarget(n) { this.target = Math.max(0, Math.min(n, this.ORDER.length)); }
   replay() { this.cur = 0; this.target = this.ORDER.length; }
   setFamily(code) { this.fam = code; }
+  /** Ring one object (by Messier number), e.g. while its row in a list is hovered. */
+  setFocus(num) { this.focus = num || null; }
   mount(el) {
     this.cv = el; this.ctx = el.getContext('2d');
     let s = 77; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -56,10 +58,10 @@ export class SkyChartEngine {
     for (const q of this.mw) { const x = X(q.a), y = Y(q.d); if (y < T || y > T + ph) continue; ctx.fillStyle = 'rgba(200,215,255,' + (.12 + q.m * .35 + .08 * Math.sin(t * .0015 + q.p)).toFixed(3) + ')'; ctx.fillRect(x, y, 1.2, 1.2); }
     for (const q of this.bg) { ctx.fillStyle = 'rgba(255,255,255,' + (.1 + q.m * .25).toFixed(3) + ')'; ctx.fillRect(X(q.a), Y(q.d), 1, 1); }
     const ls = this.lst(), lx = X(ls);
-    const band = ctx.createLinearGradient(lx - pw / 8, 0, lx + pw / 8, 0); band.addColorStop(0, 'rgba(165,177,242,0)'); band.addColorStop(.5, 'rgba(165,177,242,.09)'); band.addColorStop(1, 'rgba(165,177,242,0)');
+    const band = ctx.createLinearGradient(lx - pw / 8, 0, lx + pw / 8, 0); band.addColorStop(0, 'rgba(165,177,242,0)'); band.addColorStop(.5, 'rgba(255,106,77,.06)'); band.addColorStop(1, 'rgba(165,177,242,0)');
     ctx.fillStyle = band; ctx.fillRect(lx - pw / 8, T, pw / 4, ph);
-    ctx.strokeStyle = 'rgba(165,177,242,.55)'; ctx.lineWidth = 1; ctx.lineCap = 'butt'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(lx, T); ctx.lineTo(lx, T + ph); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#C6CEFA'; ctx.textAlign = lx > W - 120 ? 'right' : 'left'; ctx.fillText('Overhead now', lx + (lx > W - 120 ? -8 : 8), T + 12);
+    ctx.strokeStyle = 'rgba(255,106,77,.7)'; ctx.lineWidth = 1; ctx.lineCap = 'butt'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(lx, T); ctx.lineTo(lx, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#FF8A70'; ctx.textAlign = lx > W - 120 ? 'right' : 'left'; ctx.fillText('Overhead now', lx + (lx > W - 120 ? -8 : 8), T + 12);
     const n = Math.floor(this.cur), frac = this.cur - n;
     const done = new Set(this.ORDER.slice(0, n));
     for (const r of this.MD) {
@@ -83,6 +85,13 @@ export class SkyChartEngine {
     }
     ctx.shadowBlur = 0;
     if (hx !== null && this.cur < this.target) { const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(190,200,250,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 26, 0, 6.283); ctx.fill(); }
+    if (this.focus && this.BY[this.focus]) {
+      const r = this.BY[this.focus], x = X(r[1]), y = Y(r[2]), pulse = 1 + 0.18 * Math.sin(t * 0.006);
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, 9 * pulse, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x, y, 20 * pulse, 0, 6.283); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 34, y); ctx.lineTo(x - 24, y); ctx.moveTo(x + 24, y); ctx.lineTo(x + 34, y); ctx.moveTo(x, y - 34); ctx.lineTo(x, y - 24); ctx.moveTo(x, y + 24); ctx.lineTo(x, y + 34); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '600 13px "IBM Plex Sans Condensed", sans-serif'; ctx.textAlign = 'left'; ctx.fillText('M' + this.focus, x + 30, y - 22);
+    }
     if (n !== this.shownN) { this.shownN = n; if (this.onCount) this.onCount(n); }
   }
   hit(e) {

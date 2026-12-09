@@ -19,7 +19,21 @@ function Reticle() {
  * The big eyepiece on an object page; its picture is the target of the fly-in from the catalog.
  * With `depth`, the stars in the photo are lifted onto layers that shift with the pointer.
  */
-export default function ObjectScope({ object, credit, alt, depth = false }) {
+/** Coordinates written on the rim, like the setting circles of a telescope mount. */
+function RingLabels({ id, ra, dec }) {
+  const arc = `ring-${id}`;
+  return (
+    <svg className="scope__ring" viewBox="0 0 600 600" aria-hidden="true">
+      <path id={arc} d="M10 300a290 290 0 1 1 580 0" fill="none" />
+      <text fontFamily="IBM Plex Sans Condensed, sans-serif" fontSize="15" fill="#98A2C3" letterSpacing="1"><textPath href={`#${arc}`} startOffset="50%" textAnchor="middle" dy="-12">RA {ra}</textPath></text>
+      <text x="598" y="292" textAnchor="end" fontFamily="IBM Plex Sans Condensed, sans-serif" fontSize="15" fill="#98A2C3">Dec {dec}</text>
+      <line x1="300" y1="30" x2="300" y2="58" stroke="#ff6a4d" strokeWidth="1.5" />
+      <text x="300" y="76" textAnchor="middle" fontFamily="IBM Plex Sans, sans-serif" fontSize="12" fill="#ff6a4d">north</text>
+    </svg>
+  );
+}
+
+export default function ObjectScope({ object, credit, alt, depth = false, ra, dec }) {
   const figRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -44,6 +58,7 @@ export default function ObjectScope({ object, credit, alt, depth = false }) {
         <span className="scope__glare" aria-hidden="true" />
       </div>
       <Reticle />
+      {ra && dec && <RingLabels id={object.id} ra={ra} dec={dec} />}
       {credit && <figcaption className="obj-hero__credit">Image: {credit}</figcaption>}
     </figure>
   );

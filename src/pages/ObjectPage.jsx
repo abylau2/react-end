@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import ObjectScope from '../components/ObjectScope.jsx';
+import NightStrip from '../components/NightStrip.jsx';
 import AtlasSymbol from '../components/AtlasSymbol.jsx';
-import AltitudeChart from '../components/AltitudeChart.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { ErrorState } from '../components/States.jsx';
@@ -18,8 +18,31 @@ import { objectNight } from '../../shared/astro.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useUserData } from '../context/UserDataContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { fmtDistance, fmtSize, fmtMag, fmtRa, fmtDec, fmtTime, fmtDateStr, SEASON_LABELS } from '../utils/format.js';
+import { fmtSize, fmtMag, fmtRa, fmtDec, fmtTime, fmtDateStr } from '../utils/format.js';
 import './ObjectPage.css';
+
+const article = (w) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
+
+/** The facts about an object as two or three plain sentences instead of a spec table. */
+function story(o) {
+  const kind = (o.typeLabel || 'object').toLowerCase();
+  const parts = [`${article(kind)[0].toUpperCase()}${article(kind).slice(1)} ${kind} in ${o.constellation}, magnitude ${fmtMag(o.magnitude)}`];
+  const a = o.size?.[0];
+  if (a) {
+    const moons = a / 31;
+    parts[0] += moons >= 1.5 ? `, about ${Math.round(moons)} full Moons wide` : moons >= 0.6 ? ', about as wide as the full Moon' : `, ${fmtSize(o.size)} across`;
+  }
+  let out = parts[0] + '.';
+  const ly = o.distanceLy, year = new Date().getFullYear();
+  if (ly) {
+    if (ly < year) out += ` The light reaching you tonight left it ${Math.round(ly).toLocaleString('en')} years ago, around the year ${year - Math.round(ly)}.`;
+    else if (ly < 1e6) out += ` The light reaching you tonight left it about ${Math.round(ly / 1000).toLocaleString('en')} thousand years ago.`;
+    else out += ` The light reaching you tonight left it about ${(ly / 1e6).toFixed(ly < 1e7 ? 1 : 0)} million years ago.`;
+  }
+  if (o.discoveredBy) out += ` ${o.discoveredBy} found it${o.discoveryYear ? ` in ${o.discoveryYear}` : ''}.`;
+  if (o.ngc) out += ` Also listed as ${o.ngc}.`;
+  return out;
+}
 
 function AddToSession({ object }) {
   const { user } = useAuth();
@@ -53,12 +76,16 @@ function AddToSession({ object }) {
   };
   return (
     <form className="obj-add" onSubmit={submit}>
-      <label className="field__label" htmlFor="add-session">Add to session</label>
+      {upcoming.length > 1 && <label className="field__label" htmlFor="add-session">Session</label>}
       <div className="obj-add__row">
-        <select id="add-session" className="field__input" value={sessionId} onChange={(e) => { setSessionId(e.target.value); setResult(null); }}>
-          {upcoming.map((s) => <option key={s.id} value={s.id}>{s.name}, {fmtDateStr(s.date)}</option>)}
-        </select>
-        <button type="submit" className="btn btn--primary" disabled={pending}>{pending && <Spinner />}{pending ? 'Adding' : 'Add to session'}</button>
+        {upcoming.length > 1 && (
+          <select id="add-session" className="field__input" value={sessionId} onChange={(e) => { setSessionId(e.target.value); setResult(null); }}>
+            {upcoming.map((s) => <option key={s.id} value={s.id}>{s.name}, {fmtDateStr(s.date)}</option>)}
+          </select>
+        )}
+        <button type="submit" className="btn btn--primary" disabled={pending}>
+          {pending && <Spinner />}{pending ? 'Adding' : upcoming.length > 1 ? 'Add to this session' : `Add to ${upcoming.find((s) => s.id === sessionId)?.name || 'your session'}`}
+        </button>
       </div>
       {result && (
         <p className="obj-add__result" role="status">
@@ -121,51 +148,38 @@ export default function ObjectPage() {
       else { await logObservation(obj); notify(`${obj.name || obj.id} is in your observing log.`); }
     } catch (e) { notify(e.message, { kind: 'error' }); }
   };
-  const facts = [
-    ['Type', <span className="fact-type"><AtlasSymbol type={obj.type} size={16} />{obj.typeLabel}</span>], ['Constellation', obj.constellation], ['Magnitude', fmtMag(obj.magnitude)],
-    ['Apparent size', fmtSize(obj.size)], ['Distance', fmtDistance(obj.distanceLy)], ['Right ascension', fmtRa(obj.ra)],
-    ['Declination', fmtDec(obj.dec)], ['Best season', SEASON_LABELS[obj.season]], ['Catalog', obj.ngc || '—'],
-    ['Discovered', obj.discoveredBy ? `${obj.discoveredBy}${obj.discoveryYear ? ', ' + obj.discoveryYear : ''}` : 'Unknown']
-  ];
 
   return (
     <div className="container page">
       <Link className="link" to="/catalog" viewTransition state={{ fly: true }}>Back to catalog</Link>
       <div className="obj-hero">
-        <ObjectScope key={obj.id} object={obj} depth credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
+        <ObjectScope key={obj.id} object={obj} depth ra={fmtRa(obj.ra)} dec={fmtDec(obj.dec)} credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
         <div className="obj-hero__body">
           <div>
-            <p className="muted">{obj.id}{obj.ngc ? `, ${obj.ngc}` : ''}</p>
-            <h1 className="obj-hero__title">{obj.name || obj.id}</h1>
-            <p className="obj-hero__line">
-              {vis.visible
-                ? `Tonight it clears 30° from ${fmtTime(vis.aboveFrom)} to ${fmtTime(vis.aboveTo)}.`
-                : vis.peakAlt > 0 ? `Tonight it only reaches ${vis.peakAlt}°, low for a good view.` : 'It stays below the horizon tonight.'}
-            </p>
+            <p className="obj-num mnum" aria-hidden="true">{obj.id}</p>
+            <h1 className="obj-hero__title">{obj.name || `${obj.id} in ${obj.constellation}`}</h1>
           </div>
-          <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <p className="obj-story"><AtlasSymbol type={obj.type} size={16} />{story(obj)}</p>
+          <section className="nstrip-wrap" aria-label="Tonight">
+            <div className="nstrip__head">
+              <h2>Tonight over {SITE.name}</h2>
+              <span className="muted num" style={{ fontSize: 14 }}>
+                {vis.visible ? `Above 30° from ${fmtTime(vis.aboveFrom)} to ${fmtTime(vis.aboveTo)}` : vis.peakAlt > 0 ? `Only reaches ${vis.peakAlt}°, low for a good view` : 'Below the horizon all night'}
+              </span>
+            </div>
+            <NightStrip object={obj} vis={vis} night={night} />
+          </section>
           <div className="obj-actions">
             <AddToSession object={obj} />
             <div className="obj-actions__row">
-              <FavoriteButton object={obj} variant="button" />
               {user
-                ? <button type="button" className="link" aria-pressed={seen} onClick={toggleSeen}>{seen ? 'In your log. Remove' : 'Mark as observed'}</button>
+                ? <button type="button" className="link" aria-pressed={seen} onClick={toggleSeen}>{seen ? 'In your log. Remove' : 'Mark as seen'}</button>
                 : null}
+              <FavoriteButton object={obj} variant="button" />
             </div>
           </div>
         </div>
       </div>
-
-      <section className="obj-chart">
-        <div className="obj-chart__text">
-          <h2 className="section-title">Altitude tonight</h2>
-          <p className="lede">{vis.peakAlt > 0 ? `Highest at ${fmtTime(vis.peakTime)}, ${vis.peakAlt}° above the horizon.` : 'Below the horizon all night.'}</p>
-          <p className="muted" style={{ marginTop: 12, fontSize: 14 }}>Worked out for {SITE.name}, night of {fmtDateStr(night.date)}. Sunset {fmtTime(night.sunset)}, sunrise {fmtTime(night.sunrise)}, Moon {Math.round(night.moonIllumination * 100)}% lit.</p>
-        </div>
-        <div className="obj-chart__plot">
-          <AltitudeChart samples={vis.samples} night={night} peakTime={vis.peakTime} peakAlt={vis.peakAlt} label={`Altitude of ${obj.id} through the night. Peak ${vis.peakAlt} degrees at ${fmtTime(vis.peakTime)}.`} />
-        </div>
-      </section>
     </div>
   );
 }
