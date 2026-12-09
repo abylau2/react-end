@@ -92,3 +92,7 @@ a:hover > .ep, a:focus-visible > .ep, .ep-hover:hover .ep {
 .tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--line); }
 .tabs a, .tabs button { min-height: 52px; display: inline-flex; align-items: center; padding: 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-3); font-size: 16px; cursor: pointer; }
 .tabs [aria-current='page'], .tabs [aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* star-atlas symbols */
+.atlas-sym { flex: none; display: inline-block; vertical-align: -3px; color: var(--ink-3); overflow: visible; }
+.atlas-sym.is-filled { color: var(--accent); }

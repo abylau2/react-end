@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import './ConstellationTrail.css';
 
 /**
- * A constellation drawn down the page as you scroll: a star beside each section heading,
- * one across the page between sections, joined by a line that grows with the scroll.
- * `rootRef` is the element whose `.section-title` headings it links; it draws behind them.
+ * A constellation drawn down the left margin of every page as you scroll: a star beside each
+ * heading and a few between them, joined by a line that grows with the scroll. Each section
+ * heading lights up when the line reaches its star. `rootRef` is the page's <main>.
  */
-export default function ConstellationTrail({ rootRef }) {
+export default function ConstellationTrail({ rootRef, routeKey }) {
   const [geo, setGeo] = useState(null);
   const pathRef = useRef(null);
   const svgRef = useRef(null);
@@ -18,27 +18,34 @@ export default function ConstellationTrail({ rootRef }) {
     const measure = () => {
       if (window.innerWidth < 1100) { setGeo(null); return; }
       const box = root.getBoundingClientRect();
-      const heads = [...root.querySelectorAll('.section-title')];
-      if (heads.length < 2) return;
-      const W = box.width, pts = [];
+      const heads = [...root.querySelectorAll('h1, h2')].filter((h) => h.offsetParent && !h.closest('.trail-skip'));
+      const cont = root.querySelector('.container');
+      if (!heads.length || !cont) { setGeo(null); return; }
       // the constellation stays in the left margin, so it never crosses text or charts
-      const edge = heads[0].getBoundingClientRect().left - box.left;
-      const xs = [edge * 0.22, edge * 0.62, edge * 0.35, edge * 0.7];
-      heads.forEach((h, i) => {
-        const r = h.getBoundingClientRect();
-        const y = r.top - box.top + r.height / 2;
-        pts.push({ x: edge * 0.55, y, big: true, head: i });
-        const next = heads[i + 1]?.getBoundingClientRect();
-        const end = next ? next.top - box.top + next.height / 2 : box.height - 40;
-        const n = next ? 3 : 1;
-        for (let k = 1; k <= n; k++) pts.push({ x: xs[(i + k) % 4], y: y + ((end - y) * k) / (n + 1) + ((k * 37) % 23) - 11 });
+      const edge = cont.getBoundingClientRect().left - box.left + parseFloat(getComputedStyle(cont).paddingLeft);
+      if (edge < 56) { setGeo(null); return; }
+      const W = box.width, H = box.height, pts = [];
+      const xs = [0.22, 0.62, 0.35, 0.7, 0.45].map((k) => edge * k);
+      const marks = heads.map((h) => { const r = h.getBoundingClientRect(); return { y: r.top - box.top + Math.min(r.height / 2, 30), el: h }; }).sort((a, b) => a.y - b.y);
+      const bottom = H - 120;
+      let step = 0;
+      marks.forEach((m, i) => {
+        if (i && m.y - marks[i - 1].y < 60) return;
+        pts.push({ x: edge * 0.55, y: m.y, big: true, el: m.el });
+        const end = i + 1 < marks.length ? marks[i + 1].y : bottom;
+        const n = Math.max(0, Math.round((end - m.y) / 340) - (i + 1 < marks.length ? 0 : 1));
+        for (let k = 1; k <= n; k++) { step++; pts.push({ x: xs[step % 5], y: m.y + ((end - m.y) * k) / (n + 1) + ((step * 37) % 29) - 14 }); }
       });
-      setGeo({ W, H: box.height, pts });
+      if (pts.length < 2) { setGeo(null); return; }
+      setGeo({ W, H, pts });
     };
-    measure();
-    const ro = new ResizeObserver(measure); ro.observe(root);
-    return () => ro.disconnect();
-  }, [rootRef]);
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
+    later();
+    const ro = new ResizeObserver(later); ro.observe(root);
+    window.addEventListener('resize', later);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', later); };
+  }, [rootRef, routeKey]);
 
   // reveal the line up to just below the middle of the screen
   useEffect(() => {
@@ -47,7 +54,8 @@ export default function ConstellationTrail({ rootRef }) {
     const lens = [0];
     for (let i = 1; i < geo.pts.length; i++) lens.push(lens[i - 1] + Math.hypot(geo.pts[i].x - geo.pts[i - 1].x, geo.pts[i].y - geo.pts[i - 1].y));
     const dots = [...svg.querySelectorAll('.trail__star')];
-    const root = rootRef.current, heads = [...root.querySelectorAll('.section-title')];
+    const root = rootRef.current;
+    geo.pts.forEach((p) => { if (p.el && p.el.tagName === 'H2') p.el.classList.add('trail-head'); });
     root.classList.add('has-trail');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
@@ -66,7 +74,7 @@ export default function ConstellationTrail({ rootRef }) {
       dots.forEach((d, i) => {
         const lit = lens[i] <= len + 1;
         d.classList.toggle('is-lit', lit);
-        if (geo.pts[i].head !== undefined) heads[geo.pts[i].head]?.classList.toggle('is-lit', lit);
+        geo.pts[i].el?.classList.toggle('is-lit', lit);
       });
     };
     path.style.strokeDasharray = String(total);
@@ -74,7 +82,7 @@ export default function ConstellationTrail({ rootRef }) {
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    return () => { root.classList.remove('has-trail'); cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+    return () => { root.classList.remove('has-trail'); geo.pts.forEach((p) => p.el?.classList.remove('trail-head', 'is-lit')); cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, [geo, rootRef]);
 
   if (!geo) return null;

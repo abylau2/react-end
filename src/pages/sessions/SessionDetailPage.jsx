@@ -123,7 +123,10 @@ export default function SessionDetailPage() {
             <ol className="plan__list">
               {plan.targets.map((t, i) => (
                 <li key={t.objectId} className={`plan__row ${t.status === 'observed' ? 'is-done' : ''}`}>
-                  <span className="plan__idx num">{i + 1}</span>
+                  <button type="button" className="plan__tick" aria-pressed={t.status === 'observed'} onClick={() => toggleObserved(t)} aria-label={t.status === 'observed' ? `${t.name} is observed. Undo` : `Mark ${t.name} as observed`}>
+                    <span className="num">{i + 1}</span>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" /></svg>
+                  </button>
                   <Link to={`/catalog/${t.objectId}`} className="plan__obj">
                     <Eyepiece object={{ ...t, id: t.objectId }} size={48} small animate={false} />
                     <span>
@@ -136,8 +139,7 @@ export default function SessionDetailPage() {
                     {t.low ? <span className="plan__low">Stays low</span> : <span className="plan__fill" style={{ left: pos(t.aboveFrom), width: `calc(${pos(t.aboveTo)} - ${pos(t.aboveFrom)})`, animationDelay: `${i * 0.08}s` }} />}
                   </span>
                   <span className="plan__flags">{t.moonUp && <span className="plan__flag" title="The Moon is up when this object is highest">Moonlight</span>}</span>
-                  <button type="button" className={`btn btn--small plan__check`} aria-pressed={t.status === 'observed'} onClick={() => toggleObserved(t)}>{t.status === 'observed' ? 'Observed' : 'Mark observed'}</button>
-                  <button type="button" className="icon-btn" aria-label={`Remove ${t.name} from this session`} onClick={() => removeTarget(t)}>×</button>
+                  <button type="button" className="link plan__remove" aria-label={`Remove ${t.name} from this session`} onClick={() => removeTarget(t)}>Remove</button>
                 </li>
               ))}
             </ol>

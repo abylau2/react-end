@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import ObjectScope from '../components/ObjectScope.jsx';
+import AtlasSymbol from '../components/AtlasSymbol.jsx';
 import AltitudeChart from '../components/AltitudeChart.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import Spinner from '../components/Spinner.jsx';
@@ -121,7 +122,7 @@ export default function ObjectPage() {
     } catch (e) { notify(e.message, { kind: 'error' }); }
   };
   const facts = [
-    ['Type', obj.typeLabel], ['Constellation', obj.constellation], ['Magnitude', fmtMag(obj.magnitude)],
+    ['Type', <span className="fact-type"><AtlasSymbol type={obj.type} size={16} />{obj.typeLabel}</span>], ['Constellation', obj.constellation], ['Magnitude', fmtMag(obj.magnitude)],
     ['Apparent size', fmtSize(obj.size)], ['Distance', fmtDistance(obj.distanceLy)], ['Right ascension', fmtRa(obj.ra)],
     ['Declination', fmtDec(obj.dec)], ['Best season', SEASON_LABELS[obj.season]], ['Catalog', obj.ngc || '—'],
     ['Discovered', obj.discoveredBy ? `${obj.discoveredBy}${obj.discoveryYear ? ', ' + obj.discoveryYear : ''}` : 'Unknown']

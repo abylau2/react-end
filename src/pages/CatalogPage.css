@@ -4,6 +4,11 @@
 .filters__group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .filters__group legend { margin-bottom: 8px; padding: 0; }
 .filters__body { display: contents; }
+.atlas-key { display: flex; flex-direction: column; }
+.atlas-key__item { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink-2); font: 400 15px var(--sans); text-align: left; cursor: pointer; transition: color .2s; }
+.atlas-key__item:hover { color: var(--ink); }
+.atlas-key__item:hover .atlas-sym { color: var(--ink); }
+.atlas-key__item[aria-pressed='true'] { color: var(--ink); font-weight: 500; }
 .filters__more { display: none; }
 .filters__pair { display: grid; grid-template-columns: 1fr; gap: 20px; }
 .filters__check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; cursor: pointer; }

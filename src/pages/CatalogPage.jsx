@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AtlasSymbol from '../components/AtlasSymbol.jsx';
 import { Link } from 'react-router-dom';
 import ObjectCard from '../components/ObjectCard.jsx';
 import Pagination from '../components/Pagination.jsx';
@@ -43,9 +44,11 @@ export default function CatalogPage() {
           <div id="catalog-filters" className="filters__body">
           <fieldset className="filters__group">
             <legend className="field__label">Type</legend>
-            <div className="chips">
+            <div className="atlas-key">
               {(facets?.types || Object.keys(TYPE_LABELS)).map((t) => (
-                <button key={t} type="button" className="chip" aria-pressed={query.types.includes(t)} onClick={() => toggleType(t)}>{TYPE_LABELS[t]}</button>
+                <button key={t} type="button" className="atlas-key__item" aria-pressed={query.types.includes(t)} onClick={() => toggleType(t)}>
+                  <AtlasSymbol type={t} size={18} filled={query.types.includes(t)} />{TYPE_LABELS[t]}
+                </button>
               ))}
             </div>
           </fieldset>

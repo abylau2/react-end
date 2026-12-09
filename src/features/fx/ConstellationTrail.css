@@ -10,7 +10,8 @@
 @media (prefers-reduced-motion: reduce) { .trail__star.is-lit .trail__halo { animation: none; } }
 
 /* each heading lights up when the line reaches its star */
-.has-trail .section-title { transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1), text-shadow 1.2s; }
-.has-trail .section-title:not(.is-lit) { opacity: .22; transform: translateX(-10px); }
-.has-trail .section-title.is-lit { text-shadow: 0 0 28px rgba(190, 205, 255, .35); }
-@media (prefers-reduced-motion: reduce) { .has-trail .section-title:not(.is-lit) { opacity: 1; transform: none; } }
+.has-trail .trail-head { transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1), text-shadow 1.2s; }
+.has-trail .trail-head:not(.is-lit) { opacity: .22; transform: translateX(-10px); }
+.has-trail .trail-head.is-lit { text-shadow: 0 0 28px rgba(190, 205, 255, .35); }
+@media (prefers-reduced-motion: reduce) { .has-trail .trail-head:not(.is-lit) { opacity: 1; transform: none; } }
+.has-margin-trail { position: relative; }

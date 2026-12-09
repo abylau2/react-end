@@ -101,14 +101,17 @@ export default function ProfilePage() {
                 <button className="btn btn--small" type="button" onClick={() => { setEditName(false); setName(user.displayName || ''); }}>Cancel</button>
               </div>
             </form>
-          ) : <h1 className="prof-head__name">{user.displayName}</h1>}
-          <dl className="prof-head__facts">
-            <dt>Account</dt><dd>{user.email}</dd>
-            <dt>Member since</dt><dd>{user.createdAt ? fmtLongDay(user.createdAt) : '—'}</dd>
-            <dt>Storage</dt><dd>{mode === 'firebase' ? 'Synced to your account' : 'This browser (demo mode)'}</dd>
-            <dt>Home sky</dt><dd>Almaty, 43.24° N</dd>
-            <dt>Sessions</dt><dd className="num">{sessions.length}, {fmtMinutes(minutes)} of viewing planned</dd>
-          </dl>
+          ) : (
+            <>
+              <p className="prof-head__kicker">Observing log of</p>
+              <h1 className="prof-head__name">{user.displayName}</h1>
+            </>
+          )}
+          <p className="prof-head__story">
+            Observing from Almaty, 43.24° N{user.createdAt ? `, since ${fmtLongDay(user.createdAt)}` : ''}.{' '}
+            <span className="num">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span> planned with <span className="num">{fmtMinutes(minutes)}</span> of viewing time.{' '}
+            <span className="muted">Signed in as {user.email}; {mode === 'firebase' ? 'your log is synced to your account' : 'your log is kept in this browser (demo mode)'}.</span>
+          </p>
           <div className="prof-head__actions">
             {!editName && <button type="button" className="btn" onClick={() => setEditName(true)}>Edit name</button>}
             <button type="button" className="link" onClick={doSignOut} disabled={signingOut}>{signingOut ? 'Signing out' : 'Sign out'}</button>

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SkyChart from '../features/sky/SkyChart.jsx';
 import Eyepiece from '../components/Eyepiece.jsx';
+import AtlasSymbol from '../components/AtlasSymbol.jsx';
 import { ErrorState, EmptyState } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { useSessions } from '../hooks/useSessions.js';
@@ -88,17 +89,20 @@ export default function DashboardPage() {
                   <span>{monthLabel(k)}</span>
                 </button>
               ))}
-              <button type="button" className="dash-bar dash-bar--all" aria-pressed={month === 'all'} onClick={() => setMonth('all')}><span>All</span></button>
+              <button type="button" className="dash-bar dash-bar--all" aria-pressed={month === 'all'} onClick={() => setMonth('all')}><span>All months</span></button>
             </div>
           ) : <p className="muted">Log an object and your months appear here.</p>}
         </div>
         <div className="dash-types">
-          <h2 className="dash-h2">By type</h2>
+          <h2 className="dash-h2">By kind</h2>
           <div className="dash-fams" role="group" aria-label="Highlight a type on the chart">
             {stats.fam.map((f) => (
-              <button key={f.k} type="button" className="dash-fam" aria-pressed={family === f.k} onClick={() => setFamily(family === f.k ? null : f.k)}>
-                <span className="dash-fam__top"><span>{f.label}</span><span className="num muted">{f.n} of {f.of}</span></span>
-                <span className="dash-fam__track"><span style={{ width: `${f.of ? (f.n / f.of) * 100 : 0}%` }} /></span>
+              <button key={f.k} type="button" className="dash-fam" aria-pressed={family === f.k} onClick={() => setFamily(family === f.k ? null : f.k)} aria-label={`${f.label}: ${f.n} of ${f.of} found. Highlight them on the chart`}>
+                <span className="dash-fam__top"><span>{f.label}</span><span className="num">{f.n} of {f.of}</span></span>
+                {/* one atlas mark per object of this kind; the found ones are filled in */}
+                <span className="dash-fam__tally" aria-hidden="true">
+                  {Array.from({ length: f.of }, (_, i) => <AtlasSymbol key={i} type={f.k} size={11} filled={i < f.n} />)}
+                </span>
               </button>
             ))}
           </div>
@@ -112,12 +116,10 @@ export default function DashboardPage() {
             ? 'Nothing logged yet. Mark an object as observed from a session or its page and your statistics start here.'
             : `${stats.count} objects ${month === 'all' ? 'so far' : 'by the end of ' + monthLabel(month)}. ${lead.label} lead with ${lead.n}${stats.best ? `, and ${monthLabel(stats.best[0])} was your best month` : ''}.`}
         </p>
-        <dl className="dash-stats__list">
-          <div><dd className="num">{stats.pct}%</dd><dt>of the Messier list found</dt></div>
-          <div><dd className="num">{sLoading ? '…' : stats.sessions}</dd><dt>{stats.sessions === 1 ? 'session' : 'sessions'} planned</dt></div>
-          <div><dd className="num">{fmtMinutes(stats.minutes)}</dd><dt>of viewing time planned</dt></div>
-          <div><dd className="num">{stats.perNight}</dd><dt>new objects per night out</dt></div>
-        </dl>
+        <p className="dash-stats__more">
+          That is <strong className="num">{stats.pct}%</strong> of the Messier list.{' '}
+          {sLoading ? '' : <>You have <strong className="num">{stats.sessions} {stats.sessions === 1 ? 'session' : 'sessions'}</strong> planned with <strong className="num">{fmtMinutes(stats.minutes)}</strong> of viewing time, and find <strong className="num">{stats.perNight}</strong> new objects on an average night out.</>}
+        </p>
       </section>
 
       <section className="dash-todo">
@@ -134,7 +136,7 @@ export default function DashboardPage() {
                     <Eyepiece object={o} size={96} />
                     <span><span className="dash-todo__name">{o.name || o.id}</span><span className="muted num">{o.id}, highest at {fmtTime(o.tonight.peakTime)}, {o.tonight.peakAlt}°</span></span>
                   </Link>
-                  <Link className="btn btn--small" to={`/catalog/${o.id}`}>Plan it</Link>
+                  <Link className="link" to={`/catalog/${o.id}`}>Add to a session</Link>
                 </li>
               ))}
             </ul>

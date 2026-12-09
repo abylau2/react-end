@@ -26,3 +26,5 @@
   background: radial-gradient(circle at calc(50% + var(--px, 0) * 30%) calc(50% + var(--py, 0) * 30%), rgba(200, 215, 255, .09), transparent 45%),
               radial-gradient(circle at 50% 50%, transparent 70%, rgba(2, 4, 12, .3) 100%); }
 .scope.has-depth .scope__glare { opacity: 1; }
+.fact-type { display: inline-flex; align-items: center; gap: 8px; }
+.fact-type .atlas-sym { color: var(--accent); }

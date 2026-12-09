@@ -1,6 +1,10 @@
 .prof-head { display: flex; flex-wrap: wrap; gap: 56px 96px; align-items: flex-start; }
 .prof-head__id { flex: 1 1 380px; min-width: 0; }
-.prof-head__name { font-weight: 300; font-size: clamp(56px, 8vw, 116px); line-height: 0.88; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.prof-head__kicker { font-size: 15px; color: var(--ink-3); margin-bottom: 10px; }
+.prof-head__name { font-weight: 400; font-size: clamp(40px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.prof-head__story { margin-top: 24px; max-width: 30em; font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+.prof-head__story .num { color: var(--ink); font-weight: 500; }
+.prof-head__story .muted { display: block; margin-top: 8px; font-size: 14px; }
 .prof-name-form { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
 .prof-head__facts { margin: 40px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 28px; font-size: 15px; max-width: 480px; }
 .prof-head__facts dt { color: var(--ink-3); }
@@ -11,7 +15,8 @@
 .prof-h2 { font-size: 28px; }
 .prof-index__grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px 4px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
 .prof-index__grid span { text-align: center; padding: 3px 0; color: var(--ink-4); }
-.prof-index__grid span.is-on { color: var(--accent); text-shadow: 0 0 8px rgba(165, 177, 242, 0.45); animation: lit 1.2s ease-out both; }
+.prof-index__grid span.is-on { color: #fff; border-radius: 50%; box-shadow: inset 0 0 0 1.3px var(--accent), 0 0 12px rgba(165, 177, 242, .35); animation: lit 1.2s ease-out both; }
+.prof-index__grid span { width: 30px; height: 30px; margin: 0 auto; padding: 0; display: grid; place-items: center; }
 @keyframes lit { from { color: var(--ink-4); text-shadow: none; } 50% { color: #fff; text-shadow: 0 0 14px var(--accent); } to { color: var(--accent); } }
 .prof-index__note { margin-top: 18px; font-size: 14px; }
 .prof-section { margin-top: 120px; }

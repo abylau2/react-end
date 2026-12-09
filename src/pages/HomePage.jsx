@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import HeroSky from '../features/sky/HeroSky.jsx';
 import NightScrubber from '../features/sky/NightScrubber.jsx';
 import WarpIntro from '../features/fx/WarpIntro.jsx';
-import ConstellationTrail from '../features/fx/ConstellationTrail.jsx';
 import FxStage from '../features/sky/FxStage.jsx';
 import TonightChart from '../components/TonightChart.jsx';
 import Eyepiece from '../components/Eyepiece.jsx';
@@ -143,7 +142,6 @@ export default function HomePage() {
       </section>
 
       <div className="home-rest" ref={restRef}>
-      <ConstellationTrail rootRef={restRef} />
       <section className="container home-section">
         <div className="home-section__head">
           <div>

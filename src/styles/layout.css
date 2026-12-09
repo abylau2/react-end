@@ -31,3 +31,5 @@ main:focus { outline: none; }
 .alt-chart { width: 100%; height: auto; display: block; font-family: var(--sans); }
 .alt-chart__line { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw-line 1.6s var(--ease) 0.2s forwards; }
 @keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+.obj-card__type { display: inline-flex; align-items: center; gap: 7px; }
