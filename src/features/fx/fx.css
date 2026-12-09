@@ -1,0 +1,50 @@
+/* Dome shutter page transition */
+.dome { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.dome__half { position: absolute; top: 0; bottom: 0; width: 50.5%; background:
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 90px),
+  linear-gradient(180deg, #11172e, #070a17 60%, #04060e); }
+.dome__half--l { left: 0; box-shadow: inset -2px 0 0 rgba(165, 177, 242, .45); animation: dome-l .9s cubic-bezier(.7, 0, .2, 1) both; }
+.dome__half--r { right: 0; box-shadow: inset 2px 0 0 rgba(165, 177, 242, .45); animation: dome-r .9s cubic-bezier(.7, 0, .2, 1) both; }
+.dome__slit { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(180deg, transparent, #c6cefa 30%, #fff 50%, #c6cefa 70%, transparent); box-shadow: 0 0 24px 6px rgba(165, 177, 242, .45); animation: slit .9s ease-out both; }
+@keyframes dome-l { 0%, 18% { transform: none; } 100% { transform: translateX(-102%); } }
+@keyframes dome-r { 0%, 18% { transform: none; } 100% { transform: translateX(102%); } }
+@keyframes slit { 0% { opacity: 1; transform: scaleX(1); } 30% { opacity: 1; transform: scaleX(6); } 100% { opacity: 0; transform: scaleX(40); } }
+
+/* Night vision: whole interface goes red, like an astronomer's red torch */
+html::before, html::after { content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
+html.night::before { opacity: 1; backdrop-filter: grayscale(1) contrast(1.08); -webkit-backdrop-filter: grayscale(1) contrast(1.08); }
+html::after { background: radial-gradient(120% 100% at 50% 30%, #ff3b1f, #d41606 60%, #6e0901); mix-blend-mode: multiply; }
+html.night::after { opacity: 1; }
+.nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.nv-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
+.nv-toggle__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b1f; box-shadow: 0 0 0 0 rgba(255, 59, 31, 0); transition: box-shadow .4s; }
+.nv-toggle[aria-pressed='true'] { color: #ffd2c8; border-color: #ff3b1f; }
+.nv-toggle[aria-pressed='true'] .nv-toggle__dot { box-shadow: 0 0 10px 3px rgba(255, 59, 31, .8); }
+
+/* Telrad finder on catalog cards */
+.obj-card__link { position: relative; }
+.telrad { position: absolute; left: 8px; top: 8px; width: calc(100% - 16px); aspect-ratio: 1; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.telrad circle, .telrad path { fill: none; stroke: #ff5a43; stroke-width: 1.3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(255, 70, 40, .9)); }
+.telrad circle { transform-origin: 50% 50%; transform: scale(.4); transition: transform .6s var(--ease); }
+.telrad circle:nth-child(2) { transition-delay: .05s; } .telrad circle:nth-child(3) { transition-delay: .1s; }
+.telrad__read { position: absolute; left: 50%; bottom: 12%; transform: translate(-50%, 6px); padding: 3px 8px; border-radius: 4px; background: rgba(4, 6, 14, .75); font: 500 11px/1.2 var(--sans); letter-spacing: .04em; color: #ffb4a6; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s .15s, transform .4s var(--ease) .15s; }
+.obj-card__link:hover .telrad, .obj-card__link:focus-visible .telrad { opacity: 1; }
+.obj-card__link:hover .telrad circle, .obj-card__link:focus-visible .telrad circle { transform: scale(1); }
+.obj-card__link:hover .telrad__read, .obj-card__link:focus-visible .telrad__read { opacity: 1; transform: translate(-50%, 0); }
+.obj-card__link .ep img { transition: transform .9s var(--ease), translate .5s var(--ease); }
+.obj-card__link:hover .ep img { translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -14px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dome { display: none; }
+  .telrad circle { transition: none; transform: none; }
+  html::before, html::after { transition: none; }
+}
+
+/* 404: black hole */
+.lost { position: relative; min-height: calc(100vh - 160px); overflow: hidden; display: flex; align-items: flex-end; }
+.lost__sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lost__copy { position: relative; z-index: 1; padding-top: 120px; padding-bottom: 72px; pointer-events: none; }
+.lost__copy a { pointer-events: auto; }
+.lost__copy .page-title { max-width: 12em; }
+.lost__copy .lede { max-width: 34em; }
+.lost__code { margin: 0 0 6px; font: 300 clamp(90px, 14vw, 200px)/.8 var(--serif); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }

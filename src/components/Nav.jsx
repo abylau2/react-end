@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import Wordmark from './Wordmark.jsx';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
+import { toggleNightVision, useNightVision } from '../features/fx/nightVision.js';
 import './Nav.css';
 
 const LINKS = [
@@ -16,6 +18,7 @@ export default function Nav({ overlay = false }) {
   const { user, isReady } = useAuth();
   const online = useOnlineStatus();
   const [open, setOpen] = useState(false);
+  const night = useNightVision();
   const { pathname } = useLocation();
   const initials = (user?.displayName || user?.email || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
@@ -23,8 +26,7 @@ export default function Nav({ overlay = false }) {
     <header className={`nav ${overlay ? 'nav--overlay' : ''}`}>
       <div className="nav__inner">
         <Link to="/" className="nav__brand" aria-label="Zenith, home">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
-          Zenith
+          <Wordmark />
         </Link>
         <button type="button" className="nav__toggle icon-btn" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
           <span className="sr-only">Menu</span>
@@ -33,6 +35,9 @@ export default function Nav({ overlay = false }) {
         <nav id="main-nav" aria-label="Main" className={`nav__links ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)}>
           {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end}>{l.label}</NavLink>)}
         </nav>
+        <button type="button" className="nv-toggle" aria-pressed={night} onClick={toggleNightVision} title="Red light keeps your eyes dark-adapted at the telescope. Shortcut: N">
+          <span className="nv-toggle__dot" aria-hidden="true" /><span className="nav__status-text">Night vision</span>
+        </button>
         <div className="nav__status" role="status" title={online ? 'Online' : 'Offline: showing saved data'}>
           <span className={`nav__dot ${online ? 'is-on' : 'is-off'}`} aria-hidden="true" />
           <span className="nav__status-text">{online ? 'Online' : 'Offline'}</span>

@@ -1,4 +1,4 @@
-// Sign-in background: a living sky, the words "Look up." built from stars that scatter around the pointer,
+// Sign-in background: a living sky with slowly turning galaxies,
 // and a hyperspace jump played after a successful sign-in.
 export class AuthSkyEngine {
   setPointer(px, py) { this.px = px; this.py = py; }
@@ -8,7 +8,7 @@ export class AuthSkyEngine {
     let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     this.stars = Array.from({ length: 700 }, () => ({ a: rnd() * 6.283, rad: Math.pow(rnd(), .7), m: Math.pow(rnd(), 3), p: rnd() * 6.28, l: rnd() }));
     this.spr = [
-      { src: '/objects/m42.jpg', nx: .3, ny: .38, sz: 1.05, spin: 0, al: .62, par: 8 },
+      { src: '/objects/m42.jpg', nx: .3, ny: .45, sz: 1.2, spin: 0, al: .32, par: 8 },
       { src: '/objects/m51.jpg', nx: .62, ny: .2, sz: .42, spin: 6e-5, al: .95, par: 18 },
       { src: '/objects/m101.jpg', nx: .12, ny: .78, sz: .34, spin: -5e-5, al: .9, par: 26 },
       { src: '/objects/m31.jpg', nx: .9, ny: .9, sz: .5, spin: 0, al: .8, par: 14 }

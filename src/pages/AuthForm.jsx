@@ -6,6 +6,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useAuthSky } from '../features/sky/AuthSky.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { passwordRules, validateLogin, validateSignup } from '../utils/validation.js';
+import { SITE } from '../services/config.js';
+import { nightInfo, tonightDate } from '../../shared/astro.js';
+import { fmtTime } from '../utils/format.js';
+
+const stampFmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: SITE.timeZone });
+const night = nightInfo(tonightDate());
 
 /** Shared form for /login and /signup. */
 export default function AuthForm({ mode }) {
@@ -46,15 +52,19 @@ export default function AuthForm({ mode }) {
   };
 
   return (
-    <div className="auth-card">
-      <nav className="tabs" aria-label="Account">
+    <div className={`auth-card ${done ? 'is-signed' : ''}`}>
+      <nav className="auth-tabs" aria-label="Account">
         <Link to="/login" state={location.state} aria-current={!signup ? 'page' : undefined}>Log in</Link>
-        <Link to="/signup" state={location.state} aria-current={signup ? 'page' : undefined}>Sign up</Link>
+        <Link to="/signup" state={location.state} aria-current={signup ? 'page' : undefined}>New logbook</Link>
       </nav>
+      <div className="auth-card__head" aria-hidden="true">
+        <span>Observing log</span>
+        <span>{stampFmt.format(new Date()).toUpperCase()}</span>
+      </div>
       {location.state?.reason === 'protected' && !signup && (
         <p className="notice" role="status">That page belongs to your account. Log in and you'll go straight back to it.</p>
       )}
-      <h1 className="auth-card__title">{signup ? 'Start your logbook' : 'Welcome back'}</h1>
+      <h1 className="auth-card__title">{signup ? 'Open a new logbook' : 'Sign the logbook'}</h1>
       <form onSubmit={submit} noValidate className="auth-form">
         {signup && <Field label="Name" value={form.displayName} onChange={set('displayName')} error={errors.displayName} autoComplete="name" />}
         <Field label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
@@ -75,11 +85,15 @@ export default function AuthForm({ mode }) {
           </>
         )}
         <button type="submit" className="btn btn--primary auth-form__submit" disabled={busy} aria-busy={busy}>
-          {busy && <Spinner />}{busy ? (done ? 'Welcome' : signup ? 'Creating your account' : 'Checking your details') : signup ? 'Create account' : 'Log in'}
+          {busy && <Spinner />}{busy ? (done ? 'Clear skies' : signup ? 'Opening your logbook' : 'Checking your details') : signup ? 'Create my logbook' : 'Open my logbook'}
         </button>
         {authError && <p className="notice notice--error" role="alert">{authError}</p>}
       </form>
-      <p className="muted auth-card__foot">{signup ? 'Your sessions, favorites and log are saved to this account.' : 'New here? Choose Sign up to start your logbook.'}</p>
+      <p className="auth-card__foot">
+        <span>Tonight's dark window</span>
+        <span className="num">{fmtTime(night.darkStart)} to {fmtTime(night.darkEnd)}</span>
+      </p>
+      {done && <span className="auth-card__stamp" aria-hidden="true">Signed in</span>}
     </div>
   );
 }

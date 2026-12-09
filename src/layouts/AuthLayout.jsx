@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import AuthSky from '../features/sky/AuthSky.jsx';
 import OfflineBanner from '../components/OfflineBanner.jsx';
 import DemoBanner from '../components/DemoBanner.jsx';
+import DomeShutter from '../features/fx/DomeShutter.jsx';
 import Spinner from '../components/Spinner.jsx';
 import '../pages/AuthPages.css';
 
@@ -17,6 +18,7 @@ export default function AuthLayout() {
         </Suspense>
       </AuthSky>
       <OfflineBanner />
+      <DomeShutter />
     </>
   );
 }
