@@ -1,5 +1,5 @@
 .obj-hero { display: flex; flex-wrap: wrap; gap: 56px 80px; margin-top: 32px; align-items: flex-start; }
-.obj-hero__figure { position: relative; width: 100%; aspect-ratio: 1; margin: 0 0 40px; }
+.obj-hero__figure { position: relative; flex: 1 1 400px; max-width: 580px; aspect-ratio: 1; margin: 0 0 40px; }
 .obj-hero__view { position: absolute; inset: 22px; }
 .obj-hero__view .ep { box-shadow: 0 0 0 1px rgba(165, 177, 242, 0.45), 0 0 80px rgba(165, 177, 242, 0.12); }
 .obj-hero__reticle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: ep-spin 240s linear infinite; pointer-events: none; }

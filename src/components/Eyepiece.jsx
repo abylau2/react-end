@@ -21,9 +21,9 @@ function Fallback({ type }) {
 
 /**
  * Circular "field of view" frame used for every object picture.
- * Galaxies turn slowly; everything else breathes gently. Size is in px.
+ * Pictures stay still by default so they stay sharp; `animate` lets galaxies turn and the rest breathe. Size is in px.
  */
-function Eyepiece({ object, size, className = '', small = false, animate = true, alt = '', style }) {
+function Eyepiece({ object, size, className = '', small = false, animate = false, alt = '', style }) {
   const [broken, setBroken] = useState(false);
   const type = object?.type || 'other';
   const motion = animate ? (SPINNING.has(type) ? 'ep__spin' : 'ep__breathe') : '';
