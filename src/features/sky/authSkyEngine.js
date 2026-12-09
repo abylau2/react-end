@@ -27,7 +27,7 @@ export class AuthSkyEngine {
     });
     this.mets = []; this.t0 = performance.now(); this.nextMet = this.t0 + 1500;
     const ready = () => { this.fontReady = true; };
-    if (document.fonts && document.fonts.load) { document.fonts.load('300 100px "Spectral"').then(ready, ready); setTimeout(ready, 2000); } else ready();
+    if (document.fonts && document.fonts.load) { document.fonts.load('300 100px "IBM Plex Sans"').then(ready, ready); setTimeout(ready, 2000); } else ready();
     this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.stop = startLoop(el, (now) => { if (this.cv) this.draw(now); }, () => (this.warp ? 0 : 30));
   }
@@ -96,7 +96,7 @@ export class AuthSkyEngine {
   setHold(el) { this.hold = el; }
   buildText(r, first) {
     const ow = Math.ceil(r.w), oh = Math.ceil(r.h), off = document.createElement('canvas'); off.width = ow; off.height = oh;
-    const c = off.getContext('2d'), txt = 'Look up.', fam = '"Spectral", Georgia, serif';
+    const c = off.getContext('2d'), txt = 'Look up.', fam = '"IBM Plex Sans", system-ui, sans-serif';
     c.font = '300 100px ' + fam; const m = c.measureText(txt).width;
     const size = Math.min(ow / m * 100, oh / .92);
     c.font = '300 ' + size + 'px ' + fam; c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.fillText(txt, 0, oh - size * .24);

@@ -2,7 +2,7 @@
 .nav--overlay { border-bottom: 0; }
 .top-overlay { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
 .nav__inner { max-width: var(--maxw); margin: 0 auto; min-height: 76px; padding: 0 var(--gutter); display: flex; align-items: center; gap: 12px 32px; }
-.nav__brand { display: flex; align-items: center; gap: 10px; font: 500 24px/1 var(--serif); padding: 10px 0; }
+.nav__brand { display: flex; align-items: center; gap: 10px; font: 500 24px/1 var(--display); padding: 10px 0; }
 .nav__links { display: flex; gap: 4px 28px; flex: 1; font-size: 15px; }
 .nav__links a { color: var(--ink-3); padding: 14px 0 10px; border-bottom: 1px solid transparent; transition: color 0.2s; }
 .nav__links a:hover { color: var(--ink); }
@@ -12,7 +12,7 @@
 .nav__dot.is-on { background: var(--ok); }
 .nav__dot.is-off { background: var(--rose); box-shadow: 0 0 0 4px rgba(231, 169, 200, 0.18); }
 .nav__user { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--ink-2); }
-.nav__avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(152, 162, 195, 0.4); display: grid; place-items: center; font: 400 18px/1 var(--serif); color: var(--ink); }
+.nav__avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(152, 162, 195, 0.4); display: grid; place-items: center; font: 400 18px/1 var(--display); color: var(--ink); }
 .nav__user[aria-current='page'] .nav__avatar { border-color: var(--accent); }
 .nav .nav__toggle { display: none; margin-left: auto; order: 3; }
 @media (max-width: 900px) {

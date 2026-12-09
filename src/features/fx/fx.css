@@ -47,4 +47,4 @@ html.night::after { opacity: 1; }
 .lost__copy a { pointer-events: auto; }
 .lost__copy .page-title { max-width: 12em; }
 .lost__copy .lede { max-width: 34em; }
-.lost__code { margin: 0 0 6px; font: 300 clamp(77px, 12.0vw, 172px)/.8 var(--serif); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }
+.lost__code { margin: 0 0 6px; font: 300 clamp(77px, 12.0vw, 172px)/.8 var(--display); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }

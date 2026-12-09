@@ -21,7 +21,7 @@ main:focus { outline: none; }
 .obj-card__ep { width: calc(100% - 16px); aspect-ratio: 1; margin: 8px 8px 12px; }
 .obj-card__ep img { transition: transform 0.9s var(--ease); }
 .obj-card__link:hover .obj-card__ep img { transform: scale(1.06); }
-.obj-card__name { font: 400 22px/1.1 var(--serif); transition: color 0.2s; }
+.obj-card__name { font: 500 22px/1.1 var(--display); transition: color 0.2s; }
 .obj-card__link:hover .obj-card__name { color: var(--accent); }
 .obj-card__meta { font-size: 14px; color: var(--ink-3); }
 .obj-card__foot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-3); }

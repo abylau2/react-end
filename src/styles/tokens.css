@@ -17,7 +17,7 @@
   --rose: #e7a9c8;
   --ok: #6fd3a0;
   --err: #f2a093;
-  --serif: 'Spectral', Georgia, 'Times New Roman', serif;
+  --display: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   --gutter: clamp(20px, 5.5vw, 80px);

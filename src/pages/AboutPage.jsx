@@ -19,8 +19,8 @@ export default function AboutPage() {
         <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {STEPS.map(([h, p], i) => (
             <li key={h} style={{ display: 'flex', gap: 24, padding: '22px 0', borderTop: '1px solid var(--line)' }}>
-              <span style={{ font: '300 36px/1 var(--serif)', color: 'var(--accent)', minWidth: 28 }}>{i + 1}</span>
-              <span><span style={{ display: 'block', font: '400 24px/1.15 var(--serif)' }}>{h}</span><span className="muted" style={{ display: 'block', marginTop: 6 }}>{p}</span></span>
+              <span style={{ font: '300 34px/1 var(--display)', color: 'var(--accent)', minWidth: 28 }}>{i + 1}</span>
+              <span><span style={{ display: 'block', font: '500 21px/1.2 var(--display)' }}>{h}</span><span className="muted" style={{ display: 'block', marginTop: 6 }}>{p}</span></span>
             </li>
           ))}
         </ol>
