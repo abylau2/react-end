@@ -1,10 +1,10 @@
-.about__title { font: 300 clamp(36px, 5.4vw, 68px)/1.08 var(--display); max-width: 15em; margin: 0 0 28px; }
-.about__features { margin-top: 96px; display: flex; flex-direction: column; gap: 80px; max-width: 900px; }
-.about-feat { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 56px; }
+.about__title { max-width: 18em; }
+.about__features { margin-top: 64px; display: flex; flex-direction: column; gap: 48px; max-width: 880px; }
+.about-feat { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; }
 .about-feat.is-flip { flex-direction: row-reverse; justify-content: flex-end; }
 .about-feat > div { flex: 1 1 300px; }
 .about-feat .section-title { margin: 0 0 12px; }
-.about-fig { flex: 0 0 280px; width: 280px; height: auto; overflow: visible; }
+.about-fig { flex: 0 0 200px; width: 200px; height: auto; overflow: visible; }
 .about-fig__ring, .about-fig__line * { fill: none; stroke: #3a4160; stroke-width: 1.2; }
 .about-fig__line * { stroke: #7d86a8; }
 .about-fig__draw { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -17,7 +17,7 @@
 @keyframes about-now { to { opacity: .9; } }
 @keyframes about-pulse { 50% { opacity: .4; } }
 @keyframes about-pop { to { transform: scale(1); } }
-.about__steps { margin-top: 112px; max-width: 720px; }
+.about__steps { margin-top: 72px; max-width: 720px; }
 .about__steps ol { list-style: none; margin: 24px 0 0; padding: 0; }
 .about__steps li { display: flex; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); opacity: 0; transform: translateY(14px); transition: opacity .6s calc(var(--i) * .08s), transform .6s var(--ease) calc(var(--i) * .08s); }
 .about__steps li.is-in { opacity: 1; transform: none; }
@@ -25,16 +25,16 @@
 .about__steps b { display: block; font: 500 20px/1.2 var(--display); }
 .about__steps .muted { display: block; margin-top: 6px; }
 .about__n { font: 300 34px/1 var(--display); color: var(--accent); min-width: 28px; }
-.about__credits { margin-top: 96px; max-width: 720px; }
+.about__credits { margin-top: 72px; max-width: 720px; }
 .about__credits dl { display: grid; grid-template-columns: max-content 1fr; gap: 12px 32px; margin: 20px 0 0; }
 .about__credits dd { margin: 0; }
-.about__cta { margin-top: 72px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.about__cta { margin-top: 56px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) {
   .about-fig__draw { stroke-dashoffset: 0; } .about-fig__now { opacity: .9; } .about-fig__dot * { transform: none; }
   .is-in .about-fig__draw, .is-in .about-fig__now, .is-in .about-fig__dot * { animation: none; }
   .about__steps li { opacity: 1; transform: none; transition: none; }
 }
-.about__dial { margin-top: 96px; max-width: 720px; }
+.about__dial { margin-top: 72px; max-width: 720px; }
 .about__dial > p { margin: 8px 0 28px; }
 .dial__tabs { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
 .dial__tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 0; color: var(--ink-3); cursor: pointer; font: 400 15px var(--sans); }

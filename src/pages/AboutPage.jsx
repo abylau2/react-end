@@ -41,7 +41,7 @@ export default function AboutPage() {
   useDocumentTitle('About');
   return (
     <div className="container page about">
-      <h1 className="about__title">A sky chart that knows what time it is where you stand.</h1>
+      <h1 className="page-title about__title">A sky chart that knows what time it is where you stand</h1>
       <p className="lede">Zenith tells you which of the 110 Messier objects you can see tonight, when each one is at its best, and keeps a log of everything you find.</p>
       <div className="about__features">
         {FEATURES.map(([Fig, h, p], i) => (

@@ -118,7 +118,10 @@ export default function HomePage() {
         <div className="container hero__content">
           <div className="hero__row">
             <div className="hero__text">
-              <h1 className={`hero__title ${calm ? 'is-calm' : ''}`}>{headline}</h1>
+              <div className={`hero__head ${calm ? 'is-calm' : ''}`}>
+                <h1 className="hero__title">{headline}</h1>
+                <div className="hero__capwrap" aria-hidden="true"><p className="hero__caption">{headline}</p><span className="hero__glint" /></div>
+              </div>
               <div className="hero__ctas">
                 <Link className="btn btn--primary" to={user ? '/sessions/new' : '/signup'}>Plan tonight's session</Link>
                 <Link className="btn" to="/catalog?visible=1&sort=magnitude">Browse what's up{total !== undefined ? ` (${total})` : ''}</Link>

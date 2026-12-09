@@ -68,3 +68,21 @@
 .cat-table__kind { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .cat-table tbody tr:hover td, .cat-table tbody tr:hover th { background: rgba(165, 177, 242, .04); }
 .cat-table tr.is-seen .cat-table__num { color: var(--accent); }
+
+/* Filters as a quiet instrument panel: underlined fields, symbol tiles, a switch */
+.filters { position: sticky; top: 92px; align-self: flex-start; gap: 22px; padding-left: 18px; border-left: 1px solid var(--line-soft); }
+.filters .field__input { background: transparent; border: 0; border-bottom: 1px solid rgba(198, 206, 250, .28); border-radius: 0; padding-left: 0; padding-right: 0; transition: border-color .25s; }
+.filters .field__input:focus { box-shadow: none; border-bottom-color: var(--accent); outline: none; }
+.filters select.field__input { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 22px; }
+.filters .field__label, .filters legend { font-size: 13px; color: var(--ink-3); }
+.filters .atlas-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.filters .atlas-key__item { flex-direction: column; justify-content: center; gap: 8px; min-height: 74px; padding: 10px 4px; border: 1px solid var(--line-soft); border-radius: 8px; font-size: 12px; text-align: center; line-height: 1.2; background: transparent; transition: border-color .25s, background .25s, color .25s, transform .3s var(--ease); }
+.filters .atlas-key__item:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.filters .atlas-key__item[aria-pressed='true'] { border-color: var(--accent); background: rgba(185, 167, 255, .12); color: var(--ink); }
+.filters__check { position: relative; padding-left: 52px; }
+.filters__check input { position: absolute; left: 0; top: 50%; width: 40px; height: 22px; margin: -11px 0 0; appearance: none; -webkit-appearance: none; border-radius: 11px; background: rgba(152, 162, 195, .22); cursor: pointer; transition: background .3s; }
+.filters__check input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
+.filters__check input:checked { background: var(--accent); }
+.filters__check input:checked::after { transform: translateX(18px); }
+.filters__check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 900px) { .filters { position: static; padding-left: 0; border-left: 0; } .filters .atlas-key { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

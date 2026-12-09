@@ -99,13 +99,34 @@ export default function DashboardPage() {
           )}
       </section>
 
-      <div className="dash-controls">
-        <div className="dash-months">
-          <div className="dash-controls__head">
-            <h2 className="dash-h2">Month by month</h2>
-            <button type="button" className="btn btn--small" onClick={() => { setMonth('all'); chartRef.current?.replay(); }} disabled={!order.length}>Replay the trail</button>
+      <section className="dash-log" aria-label="Your log">
+        <div className="dash-ring">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            {Array.from({ length: 110 }, (_, i) => {
+              const ang = (i / 110) * Math.PI * 2 - Math.PI / 2, lit = i < stats.count;
+              return <line key={i} className={lit ? 'is-lit' : ''} style={lit ? { animationDelay: `${0.25 + i * 0.045}s` } : undefined} x1={120 + Math.cos(ang) * 96} y1={120 + Math.sin(ang) * 96} x2={120 + Math.cos(ang) * (lit ? 112 : 106)} y2={120 + Math.sin(ang) * (lit ? 112 : 106)} />;
+            })}
+          </svg>
+          <div className="dash-ring__n"><span className="num"><CountUp value={stats.count} /></span><span>of 110 found</span></div>
+        </div>
+        <div className="dash-log__body">
+          <p className="dash-stats__lead">
+            {stats.count === 0
+              ? 'Nothing logged yet. Mark an object as observed from a session or its page and your statistics start here.'
+              : `${stats.count} ${stats.count === 1 ? 'object' : 'objects'} ${month === 'all' ? 'so far' : 'by the end of ' + monthLabel(month)}. ${lead.label} lead with ${lead.n}${stats.best ? `, and ${monthLabel(stats.best[0])} was your best month` : ''}.`}
+          </p>
+          <div className="dash-fams" role="group" aria-label="Highlight a type on the chart">
+            {stats.fam.map((f, fi) => (
+              <button key={f.k} type="button" className="dash-fam" aria-pressed={family === f.k} onClick={() => setFamily(family === f.k ? null : f.k)} aria-label={`${f.label}: ${f.n} of ${f.of} found. Highlight them on the chart`}>
+                <span className="dash-fam__top"><span>{f.label}</span><span className="num">{f.n} of {f.of}</span></span>
+                <span className="dash-fam__tally" aria-hidden="true">
+                  {Array.from({ length: f.of }, (_, i) => <span key={i} className={i < f.n ? 'is-found' : ''} style={i < f.n ? { animationDelay: `${0.4 + fi * 0.15 + i * 0.05}s` } : undefined}><AtlasSymbol type={f.k} size={11} filled={i < f.n} /></span>)}
+                </span>
+              </button>
+            ))}
           </div>
-          {months.length >= 3 ? (
+          {family && <Link className="link dash-types__link" to={`/catalog?type=${family === 'nebula' ? 'nebula,planetary' : family}`}>See all {TYPE_LABELS[family].toLowerCase()} in the catalog</Link>}
+          {months.length >= 3 && (
             <div className="dash-bars" role="group" aria-label="Filter by month">
               {months.map(([k, n]) => (
                 <button key={k} type="button" className="dash-bar" aria-pressed={month === k} onClick={() => setMonth(month === k ? 'all' : k)} aria-label={`${monthLabel(k)}: ${n} new objects. Show the log up to this month`}>
@@ -116,36 +137,12 @@ export default function DashboardPage() {
               ))}
               <button type="button" className="dash-bar dash-bar--all" aria-pressed={month === 'all'} onClick={() => setMonth('all')}><span>All months</span></button>
             </div>
-          ) : months.length ? <p className="dash-months__line">{months.length === 1 ? `All ${months[0][1]} found in ${monthLabel(months[0][0])}.` : `${months[0][1]} in ${monthLabel(months[0][0])} and ${months[1][1]} in ${monthLabel(months[1][0])}.`} The chart by month appears once your log spans three months.</p>
-            : <p className="muted">Log an object and your months appear here.</p>}
+          )}
+          <p className="dash-stats__more">
+            {sLoading ? '' : <><strong className="num">{stats.sessions}</strong> {stats.sessions === 1 ? 'session' : 'sessions'} planned, <strong className="num">{fmtMinutes(stats.minutes)}</strong> of viewing, <strong className="num">{stats.perNight}</strong> new objects on an average night out.</>}
+            {' '}<button type="button" className="dash-replay" onClick={() => { setMonth('all'); chartRef.current?.replay(); }} disabled={!order.length}>Replay the trail</button>
+          </p>
         </div>
-        <div className="dash-types">
-          <h2 className="dash-h2">By kind</h2>
-          <div className="dash-fams" role="group" aria-label="Highlight a type on the chart">
-            {stats.fam.map((f) => (
-              <button key={f.k} type="button" className="dash-fam" aria-pressed={family === f.k} onClick={() => setFamily(family === f.k ? null : f.k)} aria-label={`${f.label}: ${f.n} of ${f.of} found. Highlight them on the chart`}>
-                <span className="dash-fam__top"><span>{f.label}</span><span className="num">{f.n} of {f.of}</span></span>
-                {/* one atlas mark per object of this kind; the found ones are filled in */}
-                <span className="dash-fam__tally" aria-hidden="true">
-                  {Array.from({ length: f.of }, (_, i) => <AtlasSymbol key={i} type={f.k} size={11} filled={i < f.n} />)}
-                </span>
-              </button>
-            ))}
-          </div>
-          {family && <Link className="link dash-types__link" to={`/catalog?type=${family === 'nebula' ? 'nebula,planetary' : family}`}>See all {TYPE_LABELS[family].toLowerCase()} in the catalog</Link>}
-        </div>
-      </div>
-
-      <section className="dash-stats" aria-label="Statistics">
-        <p className="dash-stats__lead">
-          {stats.count === 0
-            ? 'Nothing logged yet. Mark an object as observed from a session or its page and your statistics start here.'
-            : `${stats.count} objects ${month === 'all' ? 'so far' : 'by the end of ' + monthLabel(month)}. ${lead.label} lead with ${lead.n}${stats.best ? `, and ${monthLabel(stats.best[0])} was your best month` : ''}.`}
-        </p>
-        <p className="dash-stats__more">
-          That is <strong className="num">{stats.pct}%</strong> of the Messier list.{' '}
-          {sLoading ? '' : <>You have <strong className="num">{stats.sessions} {stats.sessions === 1 ? 'session' : 'sessions'}</strong> planned with <strong className="num">{fmtMinutes(stats.minutes)}</strong> of viewing time, and find <strong className="num">{stats.perNight}</strong> new objects on an average night out.</>}
-        </p>
       </section>
 
     </div>

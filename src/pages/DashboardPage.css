@@ -53,3 +53,22 @@
 .dash-todo__list li:nth-child(2) { animation-delay: .06s; } .dash-todo__list li:nth-child(3) { animation-delay: .12s; } .dash-todo__list li:nth-child(4) { animation-delay: .18s; } .dash-todo__list li:nth-child(5) { animation-delay: .24s; } .dash-todo__list li:nth-child(6) { animation-delay: .3s; }
 @keyframes row-in { from { opacity: 0; transform: translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .dash-todo__list li { animation: none; } }
+
+.dash-log { margin-top: 72px; display: flex; flex-wrap: wrap; gap: 40px 72px; align-items: center; }
+.dash-ring { position: relative; flex: 0 0 280px; width: 280px; aspect-ratio: 1; }
+.dash-ring svg { width: 100%; height: 100%; overflow: visible; }
+.dash-ring line { stroke: rgba(152, 162, 195, .28); stroke-width: 1.6; stroke-linecap: round; }
+.dash-ring line.is-lit { stroke: var(--accent); stroke-width: 2.4; filter: drop-shadow(0 0 4px rgba(185, 167, 255, .7)); animation: tick-in .5s var(--ease) both; }
+@keyframes tick-in { from { opacity: 0; stroke-dashoffset: 10; } 40% { stroke: #fff; } }
+.dash-ring__n { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.dash-ring__n .num { font: 300 76px/1 var(--display); }
+.dash-ring__n span:last-child { font-size: 14px; color: var(--ink-3); }
+.dash-log__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.dash-log .dash-fams { margin: 0; }
+.dash-fam__tally span { display: inline-flex; }
+.dash-fam__tally span.is-found { animation: found-pop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes found-pop { from { transform: scale(0); opacity: 0; } 60% { filter: drop-shadow(0 0 6px #b9a7ff); } }
+.dash-replay { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; }
+.dash-replay:disabled { color: var(--ink-4); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .dash-ring line.is-lit, .dash-fam__tally span.is-found { animation: none; } }
+.dash-log__body > p { flex: none; max-width: 34em; }
