@@ -24,7 +24,7 @@ export class SkyChartEngine {
   replay() { this.cur = 0; this.target = this.ORDER.length; }
   setFamily(code) { this.fam = code; }
   /** Ring one object (by Messier number), e.g. while its row in a list is hovered. */
-  setFocus(num) { this.focus = num || null; }
+  setFocus() { this.focus = null; }
   mount(el) {
     this.cv = el; this.ctx = el.getContext('2d');
     let s = 77; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

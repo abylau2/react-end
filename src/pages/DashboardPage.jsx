@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import CountUp from '../components/CountUp.jsx';
 import SkyChart from '../features/sky/SkyChart.jsx';
 import Eyepiece from '../components/Eyepiece.jsx';
 import AtlasSymbol from '../components/AtlasSymbol.jsx';
@@ -57,7 +58,6 @@ export default function DashboardPage() {
   const lead = stats.fam.slice().sort((a, b) => b.n - a.n)[0];
   const todo = (tonight.data?.data || []).filter((o) => !observedIds.has(o.id)).slice(0, 6);
   const famCode = family ? FAM_CODE[family] : null;
-  const [focus, setFocus] = useState(null);
   const [chartHover, setChartHover] = useState(null);
 
   if (catalog.error && !catalog.data) return <div className="container page"><ErrorState error={catalog.error} onRetry={catalog.reload} /></div>;
@@ -70,9 +70,9 @@ export default function DashboardPage() {
       <p className="lede">Every Messier object on one chart of the sky. Lit points are in your log, and the line follows the order you found them. Click any point to open it.</p>
 
       <div className="dash-chart">
-        <div className="dash-chart__count" aria-hidden="true"><span className="num">{shown}</span><span>of 110 found</span></div>
+        <div className="dash-chart__count" aria-hidden="true"><span className="num"><CountUp value={shown} /></span><span>of 110 found</span></div>
         {objects.length ? (
-          <SkyChart ref={chartRef} objects={objects} order={order} target={month === 'all' ? order.length : upto.length} family={famCode} focus={focus} onHover={setChartHover} onCount={setShown} onPick={(o) => navigate(`/catalog/${o.id}`)} />
+          <SkyChart ref={chartRef} objects={objects} order={order} target={month === 'all' ? order.length : upto.length} family={famCode} onHover={setChartHover} onCount={setShown} onPick={(o) => navigate(`/catalog/${o.id}`)} />
         ) : <div className="skeleton" style={{ position: 'absolute', inset: 0 }} role="status" aria-label="Loading chart" />}
       </div>
 
@@ -85,7 +85,7 @@ export default function DashboardPage() {
           : (
             <ul className="dash-todo__list">
               {todo.map((o) => (
-                <li key={o.id} className={chartHover === o.number ? 'is-hot' : ''} onPointerEnter={() => setFocus(o.number)} onPointerLeave={() => setFocus(null)} onFocus={() => setFocus(o.number)} onBlur={() => setFocus(null)}>
+                <li key={o.id} className={chartHover === o.number ? 'is-hot' : ''} >
                   <Link to={`/catalog/${o.id}`} className="dash-todo__obj">
                     <Eyepiece object={o} size={56} />
                     <span className="dash-todo__num mnum">{o.id}</span>

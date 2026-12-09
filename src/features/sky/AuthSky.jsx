@@ -2,9 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import Wordmark from '../../components/Wordmark.jsx';
 import { Link } from 'react-router-dom';
 import { AuthSkyEngine } from './authSkyEngine.js';
-import Planisphere from './Planisphere.jsx';
+import { nightInfo, tonightDate } from '../../../shared/astro.js';
+import { fmtTime } from '../../utils/format.js';
 import { toggleNightVision, useNightVision } from '../fx/nightVision.js';
 
+const night0 = nightInfo(tonightDate());
 const AuthSkyContext = createContext({ jump: () => {} });
 export const useAuthSky = () => useContext(AuthSkyContext);
 
@@ -42,7 +44,15 @@ export default function AuthSky({ children }) {
             </span>
           </header>
           <div className="auth__side">
-            <Planisphere />
+            <div className="auth-pitch">
+              <h2 className="auth-pitch__title">Plan the night. Log what you find.</h2>
+              <ul className="auth-pitch__list">
+                <li>See which Messier objects are up, hour by hour</li>
+                <li>Build a session and tick objects off as you go</li>
+                <li>Install it once; it works with no signal</li>
+              </ul>
+              <p className="auth-pitch__now">Tonight in Almaty, dark from <b>{fmtTime(night0.darkStart)}</b> to <b>{fmtTime(night0.darkEnd)}</b></p>
+            </div>
           </div>
           <div className="auth__main">{children}</div>
         </div>

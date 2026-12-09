@@ -48,3 +48,8 @@
 
 
 }
+
+.dash-todo__list li { animation: row-in .6s var(--ease) both; }
+.dash-todo__list li:nth-child(2) { animation-delay: .06s; } .dash-todo__list li:nth-child(3) { animation-delay: .12s; } .dash-todo__list li:nth-child(4) { animation-delay: .18s; } .dash-todo__list li:nth-child(5) { animation-delay: .24s; } .dash-todo__list li:nth-child(6) { animation-delay: .3s; }
+@keyframes row-in { from { opacity: 0; transform: translateX(-14px); } }
+@media (prefers-reduced-motion: reduce) { .dash-todo__list li { animation: none; } }
