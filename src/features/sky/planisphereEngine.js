@@ -8,7 +8,8 @@ import { STARS, FIGURES, NAMED } from './brightStars.js';
 import { startLoop } from './renderLoop.js';
 
 const D2R = Math.PI / 180;
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const LABEL_NUDGE = { pollux: [6, 9], castor: [6, -7] };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SIDEREAL = 1.0027379;
 
 export class PlanisphereEngine {
@@ -112,7 +113,7 @@ export class PlanisphereEngine {
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Rd * 1.03, 0, Math.PI * 2); ctx.clip();
     ctx.font = '500 10px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillStyle = 'rgba(198,206,250,.6)';
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    for (const k of NAMED) { const [ra, dec] = STARS[k]; const [x, y] = this.proj(L - ra, dec); ctx.fillText(k[0].toUpperCase() + k.slice(1), x + 6, y - 5); }
+    for (const k of NAMED) { const [ra, dec] = STARS[k]; const [x, y] = this.proj(L - ra, dec); const [dx, dy] = LABEL_NUDGE[k] || [6, -5]; ctx.fillText(k[0].toUpperCase() + k.slice(1), x + dx, y + dy); }
     ctx.restore();
     // meteors inside the window
     if (!this.reduce && now > this.nextMet) {
@@ -223,9 +224,9 @@ export class PlanisphereEngine {
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const ty = cy - Rd * .62;
     ctx.fillStyle = 'rgba(198,206,250,.55)'; ctx.font = '500 ' + Math.round(R * .07) + 'px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillText('Zenith planisphere', cx, ty);
-    ctx.fillStyle = 'rgba(198,206,250,.35)'; ctx.font = '600 ' + Math.max(8, Math.round(R * .03)) + 'px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText('FOR LATITUDE 43° NORTH  ·  ALMATY', cx, ty + R * .075);
-    ctx.fillText('TURN THE DISC TO SET DATE AND TIME', cx, ty + R * .12);
+    ctx.fillStyle = 'rgba(198,206,250,.35)'; ctx.font = '400 ' + Math.max(9, Math.round(R * .034)) + 'px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillText('Almaty, latitude 43° north', cx, ty + R * .075);
+    ctx.fillText('Turn the disc to set the date and time', cx, ty + R * .12);
     ctx.restore();
     // window rim
     ctx.save(); ctx.strokeStyle = 'rgba(198,206,250,.55)'; ctx.lineWidth = 1.2; ctx.beginPath();

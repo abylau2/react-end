@@ -10,7 +10,7 @@
 .plani__cap { text-align: center; display: flex; flex-direction: column; gap: 6px; max-width: 460px; }
 .plani__time { display: flex; align-items: baseline; justify-content: center; gap: 14px; flex-wrap: wrap; }
 .plani__when { display: inline-flex; align-items: baseline; gap: 12px; font: 500 18px/1.2 var(--sans); color: #e6eafb; }
-.plani__clock { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(165, 177, 242, .3); background: rgba(8, 12, 32, .6); font: 400 18px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #fff; }
+.plani__clock { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(165, 177, 242, .3); background: rgba(8, 12, 32, .6); font: 500 18px/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #fff; }
 .plani__now { border: 0; background: none; color: var(--accent); font: 500 14px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
 .plani__up { margin: 0; font-size: 15px; color: var(--ink-2); }
 .plani__up b { color: var(--rose); font-weight: 600; }

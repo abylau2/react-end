@@ -59,7 +59,7 @@ export default function AuthForm({ mode }) {
       </nav>
       <div className="auth-card__head" aria-hidden="true">
         <span>Observing log</span>
-        <span>{stampFmt.format(new Date()).toUpperCase()}</span>
+        <span>{stampFmt.format(new Date())}</span>
       </div>
       {location.state?.reason === 'protected' && !signup && (
         <p className="notice" role="status">That page belongs to your account. Log in and you'll go straight back to it.</p>

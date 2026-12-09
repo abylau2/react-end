@@ -37,7 +37,7 @@ export default function AuthSky({ children }) {
           <Wordmark />
         </Link>
             <span className="auth__tools">
-              <span className="auth__coords">Almaty · 43.24° N · 76.89° E</span>
+              <span className="auth__coords">Almaty, 43.24° N 76.89° E</span>
               <button type="button" className="nv-toggle" aria-pressed={night} onClick={toggleNightVision} title="Shortcut: N"><span className="nv-toggle__dot" aria-hidden="true" />Night vision</button>
             </span>
           </header>
