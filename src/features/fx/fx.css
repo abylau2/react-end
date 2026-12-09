@@ -49,3 +49,17 @@ html.night::after { opacity: 1; }
 .lost__copy .page-title { max-width: 12em; }
 .lost__copy .lede { max-width: 34em; }
 .lost__code { margin: 0 0 6px; font: 300 clamp(77px, 12.0vw, 172px)/.8 var(--display); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }
+
+/* Card picture flying into the object page eyepiece (View Transitions) */
+.is-flying .ep, .obj-hero__view .ep { view-transition-name: obj-ep; }
+::view-transition-group(obj-ep) { animation-duration: .62s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); z-index: 50; }
+::view-transition-old(obj-ep), ::view-transition-new(obj-ep) { height: 100%; width: 100%; object-fit: cover; border-radius: 50%; }
+::view-transition-old(obj-ep) { animation: none; opacity: 0; }
+::view-transition-new(obj-ep) { animation: none; }
+::view-transition-old(root) { animation: .28s ease both vt-out; }
+::view-transition-new(root) { animation: .36s .08s cubic-bezier(.2, .8, .2, 1) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

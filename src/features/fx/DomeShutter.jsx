@@ -4,13 +4,15 @@ import './fx.css';
 
 /** Observatory dome slit: on every page change the two dome halves part to reveal the new page. */
 export default function DomeShutter() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const fly = !!state?.fly;
   const first = useRef(true);
   const [run, setRun] = useState(0);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
+    if (fly && document.startViewTransition) return;
     setRun((n) => n + 1);
-  }, [pathname]);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!run) return null;
   return (
     <div key={run} className="dome" aria-hidden="true">

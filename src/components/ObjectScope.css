@@ -1,0 +1,31 @@
+.scope { flex: 1 1 400px; max-width: 580px; min-width: 0; }
+.scope .ep img { filter: blur(var(--blur, 0)) brightness(calc(1.08 - var(--bloat, 1) * .08)); transform: scale(calc(var(--zoom, 1) * var(--bloat, 1))); transition: filter .35s cubic-bezier(.2, .8, .2, 1), transform .6s cubic-bezier(.2, .8, .2, 1); }
+.scope.is-live .obj-hero__view { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.scope.is-live .obj-hero__view img { -webkit-user-drag: none; pointer-events: none; }
+.scope .obj-hero__view .ep { transition: box-shadow .5s; }
+.scope.is-sharp .obj-hero__view .ep { box-shadow: 0 0 0 1px rgba(165, 177, 242, .8), 0 0 0 6px rgba(165, 177, 242, .08), 0 0 90px rgba(165, 177, 242, .22); }
+.scope__controls { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.scope__row { display: flex; align-items: center; gap: 16px; }
+.scope__label { flex: 0 0 76px; font-size: 14px; color: var(--ink-3); }
+.scope__eps { display: flex; gap: 8px; }
+.scope__ep { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 500 14px var(--sans); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.scope__ep span { margin-left: 4px; color: var(--ink-4); font-weight: 400; }
+.scope__ep:hover { color: var(--ink); border-color: var(--line-strong); }
+.scope__ep[aria-checked='true'] { color: var(--ink); border-color: var(--accent); background: var(--accent-wash); }
+.scope__ep[aria-checked='true'] span { color: var(--accent); }
+.scope__note { font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 34em; min-height: 3.1em; }
+.scope__note strong { color: var(--ok); font-weight: 600; }
+
+/* The focus slider is drawn as the knurled knob of a focuser: its ridges slide as it turns. */
+.scope__knob { flex: 1; min-width: 0; height: 34px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: ew-resize; }
+.scope__knob::-webkit-slider-runnable-track { height: 34px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #1a2140 0 3px, #2b3563 3px 5px, #10152c 5px 8px);
+  background-position: 0 0, var(--turn, 0) 0; }
+.scope__knob::-moz-range-track { height: 34px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #1a2140 0 3px, #2b3563 3px 5px, #10152c 5px 8px);
+  background-position: 0 0, var(--turn, 0) 0; }
+.scope__knob::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 34px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px rgba(165, 177, 242, .7); }
+.scope__knob::-moz-range-thumb { width: 4px; height: 34px; border: 0; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px rgba(165, 177, 242, .7); }
+.scope.is-sharp .scope__knob::-webkit-slider-thumb { background: var(--ok); box-shadow: 0 0 12px rgba(111, 211, 160, .8); }
+.scope.is-sharp .scope__knob::-moz-range-thumb { background: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .scope .ep img { transition: none; } }

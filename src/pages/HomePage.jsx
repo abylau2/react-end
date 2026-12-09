@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HeroSky from '../features/sky/HeroSky.jsx';
+import NightScrubber from '../features/sky/NightScrubber.jsx';
 import FxStage from '../features/sky/FxStage.jsx';
 import TonightChart from '../components/TonightChart.jsx';
 import Eyepiece from '../components/Eyepiece.jsx';
@@ -9,7 +10,7 @@ import { useFetch } from '../hooks/useFetch.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { listObjects } from '../services/objectsApi.js';
 import { SITE } from '../services/config.js';
-import { objectNight, altitude } from '../../shared/astro.js';
+import { objectNight, altitude, lst } from '../../shared/astro.js';
 import { fmtTime } from '../utils/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import './HomePage.css';
@@ -27,6 +28,34 @@ function orionHeadline(night) {
     if (alt >= 12) return t === night.sunset.getTime() ? 'Orion is already over the Alatau ridge' : `Orion clears the Alatau ridge at ${fmtTime(t)}`;
   }
   return "Tonight's sky over Almaty";
+}
+
+// Where Betelgeuse sits in the hero artwork corresponds to Orion at its highest (about 54° up, due south).
+const PEAK_ALT = 90 - SITE.lat + BETELGEUSE.dec;
+const RIDGE_Y = 0.92, ART_Y = 0.26;
+
+/** Hour angle (h) and altitude (°) of Betelgeuse at a moment. */
+function orionAt(t) {
+  const d = new Date(t);
+  const ha = ((((lst(d, SITE.lon) - BETELGEUSE.ra) % 24) + 36) % 24) - 12;
+  return { ha, alt: altitude(BETELGEUSE.ra, BETELGEUSE.dec, d, SITE.lat, SITE.lon) };
+}
+
+/** The moment of the night when Orion is highest; the hero artwork shows that moment. */
+function orionPeak(night) {
+  let best = night.sunset.getTime(), hi = -90;
+  for (let t = night.sunset.getTime(); t <= night.sunrise.getTime(); t += 5 * 60000) {
+    const a = orionAt(t).alt;
+    if (a > hi) { hi = a; best = t; }
+  }
+  return best;
+}
+
+function scrubHeadline(t, peak) {
+  const { alt } = orionAt(t), time = fmtTime(t);
+  if (alt < 2) return t < peak ? `At ${time} Orion is still below the ridge` : `At ${time} Orion has set behind the ridge`;
+  if (alt < 14) return t < peak ? `At ${time} Orion is just clearing the ridge` : `At ${time} Orion is sinking toward the ridge`;
+  return `At ${time} Orion stands ${Math.round(alt)}° over Almaty`;
 }
 
 export default function HomePage() {
@@ -51,7 +80,17 @@ export default function HomePage() {
     return picked.sort((a, b) => a.night.peakTime - b.night.peakTime);
   }, [data, night]);
 
-  const headline = useMemo(() => orionHeadline(night), [night]);
+  const peak = useMemo(() => (night.sunset && night.sunrise ? orionPeak(night) : null), [night]);
+  const [scrub, setScrub] = useState(null);
+  const shownTime = scrub ?? peak;
+  const offset = useMemo(() => {
+    if (shownTime === null) return { x: 0, y: 0 };
+    const { ha, alt } = orionAt(shownTime), p = orionAt(peak);
+    const y = RIDGE_Y - (Math.max(alt, -12) / PEAK_ALT) * (RIDGE_Y - ART_Y);
+    return { x: (ha - p.ha) * 0.075, y: y - (RIDGE_Y - (p.alt / PEAK_ALT) * (RIDGE_Y - ART_Y)) };
+  }, [shownTime, peak]);
+  const baseHeadline = useMemo(() => orionHeadline(night), [night]);
+  const headline = scrub !== null ? scrubHeadline(scrub, peak) : baseHeadline;
   const star = sel !== null ? STARS[sel] : null;
   const total = data?.meta.total;
   const span = night.sunrise && night.sunset ? night.sunrise - night.sunset : 1;
@@ -60,7 +99,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <HeroSky label="Night sky over Almaty with the constellation Orion. Click the ringed stars Betelgeuse or Rigel to read about them." onSelect={(i) => { setSel(i); setSelKey((k) => k + 1); }} />
+        <HeroSky label="Night sky over Almaty with the constellation Orion. Click the ringed stars Betelgeuse or Rigel to read about them." offset={offset} onSelect={(i) => { setSel(i); setSelKey((k) => k + 1); }} />
         <div className="hero__shade" aria-hidden="true" />
         <svg className="hero__ridge" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170V118l52-22 40 14 58-40 36 20 44-34 52 30 64-52 42 26 70-46 46 30 60-18 52 34 80-60 38 24 58-36 64 38 50-20 62 42 70-48 44 30 60-26 54 36 76-54 40 22 72-38 60 34 64-12 44 24V170z" fill="#060913" /></svg>
         <div className="container hero__content">
@@ -90,6 +129,7 @@ export default function HomePage() {
               )}
             </div>
           </div>
+          {peak !== null && <NightScrubber night={night} value={shownTime} onChange={setScrub} onReset={() => setScrub(null)} changed={scrub !== null} />}
           <dl className="hero__readouts">
             <div><dt>Dark sky</dt><dd className="num">{fmtTime(night.darkStart)} to {fmtTime(night.darkEnd)}</dd></div>
             <div><dt>Moon</dt><dd className="num">{Math.round(night.moonIllumination * 100)}%{night.moonRise ? `, rises ${fmtTime(night.moonRise)}` : night.moonSet ? `, sets ${fmtTime(night.moonSet)}` : ''}</dd></div>

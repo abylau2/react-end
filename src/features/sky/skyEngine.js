@@ -36,7 +36,7 @@ export class SkyEngine {
       { src: '/objects/m51.jpg', nx: .26, ny: .2, sz: .27, spin: 6e-5, al: .95 },
       { src: '/objects/m101.jpg', nx: .87, ny: .17, sz: .21, spin: -5e-5, al: .9 },
       { src: '/objects/m31.jpg', nx: .95, ny: .44, sz: .36, spin: 0, al: .85 },
-      { src: '/objects/m42.jpg', nx: .635, ny: .5, sz: .17, spin: 0, al: .6 }
+      { src: '/objects/m42.jpg', nx: .635, ny: .5, sz: .17, spin: 0, al: .6, orion: true }
     ];
     this.gal.forEach((g) => {
       const im = new Image();
@@ -54,6 +54,7 @@ export class SkyEngine {
       nx, ny, R, inc, rot,
       pts: Array.from({ length: 420 }, () => { const t = Math.pow(rnd(), .85); return { rad: t * R, th: Math.floor(rnd() * 2) * Math.PI + t * 5.2 + (rnd() - .5) * .55, t, c: rnd() }; })
     }));
+    this.off = { x: 0, y: 0 }; this.offT = { x: 0, y: 0 };
     this.nextSat = performance.now() + 7000;
     this.pos = [];
     this.t0 = performance.now();
@@ -70,6 +71,13 @@ export class SkyEngine {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H); // the night gradient is the canvas's CSS background
     const a = this.reduce ? 0 : (now - this.t0) * 3e-7;
+    // ease toward the time the user dragged to; the whole sky slides along the night
+    const k = 1 - Math.exp(-Math.min(64, now - (this.lastT || now)) / 110); this.lastT = now;
+    this.off.x += (this.offT.x - this.off.x) * k; this.off.y += (this.offT.y - this.off.y) * k;
+    if (Math.abs(this.offT.x - this.off.x) < 1e-4 && Math.abs(this.offT.y - this.off.y) < 1e-4) { this.off.x = this.offT.x; this.off.y = this.offT.y; }
+    const dx = this.off.x, dy = this.off.y;
+    const wrap = (v, lo, span) => ((((v - lo) % span) + span) % span) + lo;
+    const wx = (v) => wrap(v + dx, -0.2, 1.4), wy = (v) => wrap(v + dy, -0.2, 1.4);
     const ca = Math.cos(a), sa = Math.sin(a);
     const px = W * .8, py = -H * .1;
     const ox = ((this.px ?? .5) - .5) * -14, oy = ((this.py ?? .5) - .5) * -8;
@@ -78,7 +86,7 @@ export class SkyEngine {
       return [px + x * ca - y * sa + ox, py + x * sa + y * ca + oy];
     };
     // the dim field is drawn once into a layer and turned as a whole; only bright stars twinkle live
-    if (!this.layer || this.layerW !== W || this.layerH !== H || this.layerD !== dpr || Math.abs(a - this.layerA) > 6e-4) {
+    if (!this.layer || this.layerW !== W || this.layerH !== H || this.layerD !== dpr || Math.abs(a - this.layerA) > 6e-4 || this.layerX !== dx || this.layerY !== dy) {
       const L = this.layer || document.createElement('canvas');
       L.width = Math.round(W * dpr); L.height = Math.round(H * dpr);
       const c = L.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -86,17 +94,17 @@ export class SkyEngine {
         if (t.m > .32) continue;
         const al = Math.min(1, .25 + t.m * .9);
         c.fillStyle = t.c < .18 ? 'rgba(170,195,255,' + al + ')' : t.c > .86 ? 'rgba(255,214,170,' + al + ')' : 'rgba(255,255,255,' + al + ')';
-        const x0 = t.x * W - px, y0 = t.y * H - py;
+        const x0 = wx(t.x) * W - px, y0 = wy(t.y) * H - py;
         c.beginPath(); c.arc(px + x0 * ca - y0 * sa, py + x0 * sa + y0 * ca, .45 + t.m * 1.5, 0, 6.283); c.fill();
       }
-      this.layer = L; this.layerW = W; this.layerH = H; this.layerD = dpr; this.layerA = a;
+      this.layer = L; this.layerW = W; this.layerH = H; this.layerD = dpr; this.layerA = a; this.layerX = dx; this.layerY = dy;
     }
     // the layer is re-painted every couple of seconds as the sky turns, so each frame is a plain offset copy
     ctx.drawImage(this.layer, ox, oy, W, H);
     const tw = now * .0018;
     for (const t of this.stars) {
       if (t.m <= .32) continue;
-      const [x, y] = map(t.x, t.y);
+      const [x, y] = map(wx(t.x), wy(t.y));
       if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
       const al = Math.min(1, .25 + t.m * .9 + .12 * Math.sin(tw + t.p));
       ctx.fillStyle = t.c < .18 ? 'rgba(170,195,255,' + al + ')' : t.c > .86 ? 'rgba(255,214,170,' + al + ')' : 'rgba(255,255,255,' + al + ')';
@@ -104,7 +112,7 @@ export class SkyEngine {
     }
     const mn = Math.min(W, H);
     for (const g of this.pg) {
-      const [gx, gy] = map(g.nx, g.ny), ci = Math.cos(g.inc), cr = Math.cos(g.rot + a), sr = Math.sin(g.rot + a);
+      const [gx, gy] = map(wx(g.nx), wy(g.ny)), ci = Math.cos(g.inc), cr = Math.cos(g.rot + a), sr = Math.sin(g.rot + a);
       this.glow(ctx, gx, gy, g.R * .9, [[0, 'rgba(255,230,190,.55)'], [.4, 'rgba(255,214,170,.14)'], [1, 'rgba(255,214,170,0)']]);
       const el2 = this.reduce ? 0 : (now - this.t0) * 1.1e-4;
       for (const [lo, hi, col] of [[0, .3, 'rgba(170,200,255,.75)'], [.85, 1.01, 'rgba(255,200,150,.75)'], [.3, .85, 'rgba(235,240,255,.6)']]) {
@@ -121,13 +129,13 @@ export class SkyEngine {
     ctx.save(); ctx.globalCompositeOperation = 'screen';
     for (const g of this.gal) {
       if (!g.sp) continue;
-      const [gx, gy] = map(g.nx, g.ny), sz = g.sz * mn;
+      const [gx, gy] = g.orion ? map(g.nx + dx, g.ny + dy) : map(wrap(g.nx + dx, -0.35, 1.7), wrap(g.ny + dy, -0.35, 1.7)), sz = g.sz * mn;
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(a + (this.reduce ? 0 : (now - this.t0) * g.spin));
       ctx.globalAlpha = g.al * (.88 + .12 * Math.sin(now * .0007 + g.nx * 9));
       ctx.drawImage(g.sp, -sz / 2, -sz / 2, sz, sz); ctx.restore();
     }
     ctx.restore();
-    const P = this.named.map((n) => map(n.x, n.y));
+    const P = this.named.map((n) => map(n.x + dx, n.y + dy));
     this.pos = P;
     ctx.strokeStyle = 'rgba(190,205,255,.2)'; ctx.lineWidth = 1; ctx.beginPath();
     for (const [i, j] of this.lines) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); }
@@ -186,6 +194,8 @@ export class SkyEngine {
       }
     }
   }
+  /** Slide the sky to another moment of the night: offsets are in fractions of the canvas. */
+  setOffset(x, y) { this.offT = { x, y }; }
   hit(e) {
     const r = this.cv.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;

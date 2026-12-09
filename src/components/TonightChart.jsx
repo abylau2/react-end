@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Eyepiece from './Eyepiece.jsx';
+import FlyLink from '../features/fly/FlyLink.jsx';
 import { fmtTime } from '../utils/format.js';
 
 const W = 1200, H = 520, L = 90, R = 1170, T = 60, B = 450;
@@ -40,14 +40,14 @@ export default function TonightChart({ items, night }) {
     <ol className="tchart-list">
       {byPeak.map((n) => (
         <li key={n.object.id}>
-          <Link to={`/catalog/${n.object.id}`} className="tchart-list__row">
+          <FlyLink object={n.object} className="tchart-list__row">
             <span className="tchart-list__time num">{fmtTime(n.v.peakTime)}</span>
             <Eyepiece object={n.object} style={{ width: 56, height: 56 }} />
             <span className="tchart__label tchart-list__label">
               <span className="tchart__name">{n.object.name || n.object.id}</span>
               <span className="tchart__peak num">{n.object.id}, {n.v.peakAlt}° up at its highest</span>
             </span>
-          </Link>
+          </FlyLink>
         </li>
       ))}
     </ol>
@@ -69,9 +69,9 @@ export default function TonightChart({ items, night }) {
           ))}
         </svg>
         {geo.nodes.map((n) => (
-          <Link
+          <FlyLink
             key={n.object.id}
-            to={`/catalog/${n.object.id}`}
+            object={n.object}
             className={`tchart__node tchart__node--${n.side}`}
             style={{ left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%`, width: `${(n.d / W) * 100}%` }}
             onPointerEnter={() => setHover(n.object.id)}
@@ -85,7 +85,7 @@ export default function TonightChart({ items, night }) {
               <span className="tchart__name">{n.object.name || n.object.id}</span>
               <span className="tchart__peak num">{n.object.id}, highest at {fmtTime(n.v.peakTime)}, {n.v.peakAlt}°</span>
             </span>
-          </Link>
+          </FlyLink>
         ))}
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
 import Eyepiece from './Eyepiece.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
+import FlyLink from '../features/fly/FlyLink.jsx';
 import { fmtDec, fmtMag, fmtRa, fmtTime } from '../utils/format.js';
 
 const track = (e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); e.currentTarget.style.setProperty('--my', ((e.clientY - r.top) / r.width - .5).toFixed(3)); };
@@ -9,7 +9,7 @@ const track = (e) => { const r = e.currentTarget.getBoundingClientRect(); e.curr
 function ObjectCard({ object, observed }) {
   return (
     <article className="obj-card">
-      <Link to={`/catalog/${object.id}`} className="obj-card__link" onPointerMove={track}>
+      <FlyLink object={object} className="obj-card__link" onPointerMove={track}>
         <Eyepiece object={object} className="obj-card__ep" alt="" />
         <span className="telrad" aria-hidden="true">
           <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="4" /><circle cx="50" cy="50" r="16" /><circle cx="50" cy="50" r="32" /><path d="M50 2v10M50 88v10M2 50h10M88 50h10" /></svg>
@@ -17,7 +17,7 @@ function ObjectCard({ object, observed }) {
         </span>
         <span className="obj-card__name">{object.name || object.id}</span>
         <span className="obj-card__meta">{object.name ? `${object.id}, ` : ''}{object.constellation}</span>
-      </Link>
+      </FlyLink>
       <div className="obj-card__foot num">
         <span>{object.typeLabel}, mag {fmtMag(object.magnitude)}</span>
         {object.tonight

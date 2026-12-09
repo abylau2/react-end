@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
-import Eyepiece from '../components/Eyepiece.jsx';
+import ObjectScope from '../components/ObjectScope.jsx';
 import AltitudeChart from '../components/AltitudeChart.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import Spinner from '../components/Spinner.jsx';
@@ -19,19 +19,6 @@ import { useUserData } from '../context/UserDataContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { fmtDistance, fmtSize, fmtMag, fmtRa, fmtDec, fmtTime, fmtDateStr, SEASON_LABELS } from '../utils/format.js';
 import './ObjectPage.css';
-
-function Reticle() {
-  const ticks = Array.from({ length: 72 }, (_, k) => {
-    const a = (k / 72) * Math.PI * 2, r2 = k % 6 === 0 ? 278 : 284;
-    return <line key={k} x1={300 + 290 * Math.cos(a)} y1={300 + 290 * Math.sin(a)} x2={300 + r2 * Math.cos(a)} y2={300 + r2 * Math.sin(a)} />;
-  });
-  return (
-    <svg className="obj-hero__reticle" viewBox="0 0 600 600" aria-hidden="true">
-      <g stroke="rgba(165,177,242,.5)" strokeWidth="1">{ticks}</g>
-      <circle cx="300" cy="300" r="290" fill="none" stroke="rgba(152,162,195,.22)" />
-    </svg>
-  );
-}
 
 function AddToSession({ object }) {
   const { user } = useAuth();
@@ -86,6 +73,8 @@ function AddToSession({ object }) {
 
 export default function ObjectPage() {
   const { objectId } = useParams();
+  const location = useLocation();
+  const preview = location.state?.preview?.id === objectId ? location.state.preview : null;
   const night = useNight();
   const { user } = useAuth();
   const { observedIds, logObservation, removeObservation } = useUserData();
@@ -110,7 +99,16 @@ export default function ObjectPage() {
   if (loading || !obj) {
     return (
       <div className="container page" role="status" aria-label="Loading object">
-        <div className="obj-hero"><div className="skeleton" style={{ aspectRatio: '1', borderRadius: '50%', flex: '1 1 420px', maxWidth: 560 }} /><div style={{ flex: '1 1 420px' }}><div className="skeleton" style={{ height: 72, width: '80%' }} /><div className="skeleton" style={{ height: 220, marginTop: 28 }} /></div></div>
+        <Link className="link" to="/catalog">Back to catalog</Link>
+        <div className="obj-hero">
+          {preview
+            ? <ObjectScope object={preview} alt="" />
+            : <div className="skeleton" style={{ aspectRatio: '1', borderRadius: '50%', flex: '1 1 420px', maxWidth: 560 }} />}
+          <div className="obj-hero__body">
+            {preview && <div><p className="muted">{preview.id}</p><h1 className="obj-hero__title">{preview.name || preview.id}</h1></div>}
+            <div className="skeleton" style={{ height: preview ? 120 : 72, width: '80%' }} /><div className="skeleton" style={{ height: 220 }} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -131,13 +129,9 @@ export default function ObjectPage() {
 
   return (
     <div className="container page">
-      <Link className="link" to="/catalog">Back to catalog</Link>
+      <Link className="link" to="/catalog" viewTransition state={{ fly: true }}>Back to catalog</Link>
       <div className="obj-hero">
-        <figure className="obj-hero__figure">
-          <div className="obj-hero__view"><Eyepiece object={obj} style={{ width: '100%', height: '100%' }} alt={`Photograph of ${obj.name || obj.id}`} /></div>
-          <Reticle />
-          {obj.imageCredit && <figcaption className="obj-hero__credit">Image: {obj.imageCredit}</figcaption>}
-        </figure>
+        <ObjectScope key={obj.id} object={obj} live credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
         <div className="obj-hero__body">
           <div>
             <p className="muted">{obj.id}{obj.ngc ? `, ${obj.ngc}` : ''}</p>

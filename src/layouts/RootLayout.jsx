@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Nav from '../components/Nav.jsx';
 import Footer from '../components/Footer.jsx';
@@ -12,7 +12,7 @@ import { PageLoader } from '../components/States.jsx';
 export default function RootLayout() {
   const { pathname } = useLocation();
   const home = pathname === '/';
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
