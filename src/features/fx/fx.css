@@ -27,12 +27,12 @@ html.night::after { opacity: 1; }
 .telrad circle, .telrad path { fill: none; stroke: #ff5a43; stroke-width: 1.3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(255, 70, 40, .9)); }
 .telrad circle { transform-origin: 50% 50%; transform: scale(.4); transition: transform .6s var(--ease); }
 .telrad circle:nth-child(2) { transition-delay: .05s; } .telrad circle:nth-child(3) { transition-delay: .1s; }
-.telrad__read { position: absolute; left: 50%; bottom: 12%; transform: translate(-50%, 6px); padding: 3px 8px; border-radius: 4px; background: rgba(4, 6, 14, .75); font: 500 11px/1.2 var(--sans); letter-spacing: .04em; color: #ffb4a6; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s .15s, transform .4s var(--ease) .15s; }
+.telrad__read { position: absolute; left: 50%; bottom: 12%; transform: translate(-50%, 6px); padding: 3px 8px; border-radius: 4px; background: rgba(4, 6, 14, .75); font: 500 11px/1.2 var(--mono); color: #ffb4a6; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s .15s, transform .4s var(--ease) .15s; }
 .obj-card__link:hover .telrad, .obj-card__link:focus-visible .telrad { opacity: 1; }
 .obj-card__link:hover .telrad circle, .obj-card__link:focus-visible .telrad circle { transform: scale(1); }
 .obj-card__link:hover .telrad__read, .obj-card__link:focus-visible .telrad__read { opacity: 1; transform: translate(-50%, 0); }
 .obj-card__link .ep img { transition: transform .9s var(--ease), translate .5s var(--ease); }
-.obj-card__link:hover .ep img { translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -14px); }
+.obj-card__link:hover .ep img { translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -12px); }
 
 @media (prefers-reduced-motion: reduce) {
   .dome { display: none; }
@@ -47,4 +47,4 @@ html.night::after { opacity: 1; }
 .lost__copy a { pointer-events: auto; }
 .lost__copy .page-title { max-width: 12em; }
 .lost__copy .lede { max-width: 34em; }
-.lost__code { margin: 0 0 6px; font: 300 clamp(90px, 14vw, 200px)/.8 var(--serif); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }
+.lost__code { margin: 0 0 6px; font: 300 clamp(77px, 12.0vw, 172px)/.8 var(--serif); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }

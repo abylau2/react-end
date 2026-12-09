@@ -1,5 +1,5 @@
 /* Wordmark: the star over the i is the logo */
-.wm { display: inline-flex; align-items: baseline; font: 500 32px/1 var(--serif); letter-spacing: .005em; color: var(--ink); }
+.wm { display: inline-flex; align-items: baseline; font: 400 27px/1 var(--serif); letter-spacing: .005em; color: var(--ink); }
 .wm__i { position: relative; display: inline-block; }
 .wm__star { position: absolute; left: 50%; bottom: .66em; width: .5em; height: .5em; transform: translate(-50%, 0); fill: #f2f4ff; filter: drop-shadow(0 0 3px rgba(198, 206, 250, .95)) drop-shadow(0 0 9px rgba(165, 177, 242, .7)); transition: transform .7s var(--ease); animation: wm-twinkle 5s ease-in-out infinite; }
 .wm__meridian { position: absolute; left: 50%; bottom: .62em; width: 1px; height: .36em; margin-left: -.5px; background: linear-gradient(to top, transparent, rgba(198, 206, 250, .75)); transform: scaleY(0); transform-origin: bottom; transition: transform .7s var(--ease); }

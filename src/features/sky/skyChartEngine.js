@@ -2,6 +2,8 @@
 // the part of the sky overhead now, and a trail through logged objects in the order they were found.
 const FAM_CODE = { galaxy: 'g', globular: 'c', open: 'o', other: 'o', nebula: 'n', planetary: 'n' };
 
+import { startLoop } from './renderLoop.js';
+
 export class SkyChartEngine {
   constructor({ onCount } = {}) {
     this.onCount = onCount;
@@ -32,8 +34,7 @@ export class SkyChartEngine {
     this.cur = 0; this.target = this.ORDER.length; this.t0 = performance.now(); this.last = this.t0; this.hi = -1;
     this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (this.reduce) this.cur = this.target;
-    const loop = (now) => { if (!this.cv) return; this.draw(now); this.raf = requestAnimationFrame(loop); };
-    this.raf = requestAnimationFrame(loop);
+    this.stop = startLoop(this.cv, (now) => { if (this.cv) this.draw(now); });
   }
   geo() { const W = this.cv.clientWidth, H = this.cv.clientHeight, L = 44, T = 30, pw = W - L - 28, ph = H - T - 40; return { W, H, L, T, pw, ph, X: (ra) => L + (1 - ra / 24) * pw, Y: (dec) => T + (90 - dec) / 150 * ph }; }
   lst() { const jd = Date.now() / 86400000 + 2440587.5, g = (18.697374558 + 24.06570982441908 * (jd - 2451545.0)) % 24; return (((g + 76.889 / 15) % 24) + 24) % 24; }
@@ -46,7 +47,7 @@ export class SkyChartEngine {
     const dt = Math.min(now - this.last, 60); this.last = now;
     if (this.cur < this.target) this.cur = Math.min(this.target, this.cur + dt * .0075); else if (this.cur > this.target) this.cur = Math.max(this.target, this.cur - dt * .02);
     const t = now - this.t0, fam = this.fam || null;
-    ctx.font = '11px Hanken Grotesk, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textBaseline = 'middle';
     ctx.strokeStyle = 'rgba(152,162,195,.12)'; ctx.lineWidth = 1; ctx.fillStyle = '#7C88B0';
     for (let d = -60; d <= 90; d += 30) { const y = Y(d); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText((d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '°', L - 8, y); }
     for (let h = 0; h <= 24; h += 2) { const x = X(h); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke(); ctx.textAlign = 'center'; if (h < 24) ctx.fillText(h + 'h', x, T + ph + 16); }
@@ -91,7 +92,7 @@ export class SkyChartEngine {
     return { best, mx, my };
   }
   destroy() {
-    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.stop) this.stop();
     this.cv = null;
   }
 }

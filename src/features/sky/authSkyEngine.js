@@ -1,14 +1,16 @@
 // Sign-in background: a living sky with slowly turning galaxies,
 // and a hyperspace jump played after a successful sign-in.
+import { startLoop, bgDpr } from './renderLoop.js';
+
 export class AuthSkyEngine {
   setPointer(px, py) { this.px = px; this.py = py; }
   jump() { this.warp = performance.now(); }
   mount(el) {
     this.cv = el; this.ctx = el.getContext('2d');
     let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    this.stars = Array.from({ length: 700 }, () => ({ a: rnd() * 6.283, rad: Math.pow(rnd(), .7), m: Math.pow(rnd(), 3), p: rnd() * 6.28, l: rnd() }));
+    this.stars = Array.from({ length: 520 }, () => ({ a: rnd() * 6.283, rad: Math.pow(rnd(), .7), m: Math.pow(rnd(), 3), p: rnd() * 6.28, l: rnd() }));
     this.spr = [
-      { src: '/objects/m42.jpg', nx: .3, ny: .45, sz: 1.2, spin: 0, al: .32, par: 8 },
+      { src: '/objects/m42.jpg', nx: .3, ny: .45, sz: .9, spin: 0, al: .3, par: 8 },
       { src: '/objects/m51.jpg', nx: .62, ny: .2, sz: .42, spin: 6e-5, al: .95, par: 18 },
       { src: '/objects/m101.jpg', nx: .12, ny: .78, sz: .34, spin: -5e-5, al: .9, par: 26 },
       { src: '/objects/m31.jpg', nx: .9, ny: .9, sz: .5, spin: 0, al: .8, par: 14 }
@@ -25,18 +27,16 @@ export class AuthSkyEngine {
     });
     this.mets = []; this.t0 = performance.now(); this.nextMet = this.t0 + 1500;
     const ready = () => { this.fontReady = true; };
-    if (document.fonts && document.fonts.load) { document.fonts.load('300 100px "Cormorant Garamond"').then(ready, ready); setTimeout(ready, 2000); } else ready();
+    if (document.fonts && document.fonts.load) { document.fonts.load('300 100px "Spectral"').then(ready, ready); setTimeout(ready, 2000); } else ready();
     this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const loop = (now) => { if (!this.cv) return; this.draw(now); this.raf = requestAnimationFrame(loop); };
-    this.raf = requestAnimationFrame(loop);
+    this.stop = startLoop(el, (now) => { if (this.cv) this.draw(now); }, () => (this.warp ? 0 : 30));
   }
   draw(now) {
-    const el = this.cv, ctx = this.ctx, dpr = Math.min(window.devicePixelRatio || 1, 2), W = el.clientWidth, H = el.clientHeight;
+    const el = this.cv, ctx = this.ctx, dpr = bgDpr(), W = el.clientWidth, H = el.clientHeight;
     if (!W || !H) return;
     if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#02040C'); bg.addColorStop(1, '#0B1236');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); // the night gradient is the canvas's CSS background
     const cx = W / 2, cy = H / 2, D = Math.hypot(W, H) / 2, mn = Math.min(W, H);
     const px = (this.px ?? .5) - .5, py = (this.py ?? .5) - .5, t = now - this.t0;
     const wk = this.warp ? now - this.warp : -1;
@@ -53,6 +53,7 @@ export class AuthSkyEngine {
       }
       ctx.restore();
     }
+    const buckets = [];
     for (const q of this.stars) {
       const R = q.rad * D;
       if (wk >= 0 && wk < 2600) {
@@ -61,12 +62,21 @@ export class AuthSkyEngine {
         ctx.strokeStyle = 'rgba(' + (q.l < .3 ? '170,200,255' : '255,255,255') + ',' + Math.min(1, .25 + f * 1.2) + ')'; ctx.lineWidth = .6 + q.m * 1.8;
         ctx.beginPath(); ctx.moveTo(cx + Math.cos(q.a) * r0, cy + Math.sin(q.a) * r0); ctx.lineTo(cx + Math.cos(q.a) * r1, cy + Math.sin(q.a) * r1); ctx.stroke();
       } else {
+        // batch calm stars into a few paths by colour and brightness step instead of one fill per star
         const a = q.a + rot, x = cx + Math.cos(a) * R - px * (6 + q.l * 30), y = cy + Math.sin(a) * R - py * (6 + q.l * 30);
         if (x < -3 || x > W + 3 || y < -3 || y > H + 3) continue;
-        ctx.fillStyle = 'rgba(' + (q.l < .2 ? '170,198,255' : q.l > .88 ? '255,214,170' : '255,255,255') + ',' + Math.min(1, .2 + q.m * .9 + .15 * Math.sin(t * .002 + q.p)).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(x, y, .4 + q.m * 1.5, 0, 6.283); ctx.fill();
+        const al = Math.min(1, .2 + q.m * .9 + .15 * Math.sin(t * .002 + q.p)), lv = Math.min(4, Math.floor(al * 5)), col = q.l < .2 ? 0 : q.l > .88 ? 1 : 2;
+        const r = .4 + q.m * 1.5;
+        (buckets[col * 5 + lv] || (buckets[col * 5 + lv] = [])).push(x, y, r);
       }
     }
+    buckets.forEach((arr, i) => {
+      if (!arr) return;
+      const col = ['170,198,255', '255,214,170', '255,255,255'][Math.floor(i / 5)], lv = i % 5;
+      ctx.fillStyle = 'rgba(' + col + ',' + ((lv + .5) / 5).toFixed(2) + ')'; ctx.beginPath();
+      for (let k = 0; k < arr.length; k += 3) { const r = arr[k + 2]; if (r < 1) ctx.rect(arr[k] - r, arr[k + 1] - r, r * 2, r * 2); else { ctx.moveTo(arr[k] + r, arr[k + 1]); ctx.arc(arr[k], arr[k + 1], r, 0, 6.283); } }
+      ctx.fill();
+    });
     if (!this.reduce && wk < 0 && now > this.nextMet) { this.mets.push({ x: W * (.2 + Math.random() * .8), y: H * Math.random() * .4, t: now }); this.nextMet = now + 2200 + Math.random() * 3000; }
     this.mets = this.mets.filter((m) => now - m.t < 800);
     for (const m of this.mets) {
@@ -86,7 +96,7 @@ export class AuthSkyEngine {
   setHold(el) { this.hold = el; }
   buildText(r, first) {
     const ow = Math.ceil(r.w), oh = Math.ceil(r.h), off = document.createElement('canvas'); off.width = ow; off.height = oh;
-    const c = off.getContext('2d'), txt = 'Look up.', fam = '"Cormorant Garamond", Georgia, serif';
+    const c = off.getContext('2d'), txt = 'Look up.', fam = '"Spectral", Georgia, serif';
     c.font = '300 100px ' + fam; const m = c.measureText(txt).width;
     const size = Math.min(ow / m * 100, oh / .92);
     c.font = '300 ' + size + 'px ' + fam; c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.fillText(txt, 0, oh - size * .24);
@@ -134,7 +144,7 @@ export class AuthSkyEngine {
     }
   }
   destroy() {
-    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.stop) this.stop();
     this.cv = null;
   }
 }

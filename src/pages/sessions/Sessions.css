@@ -4,7 +4,7 @@
 .sessions__item { display: flex; flex-direction: column; gap: 4px; padding: 18px 14px 18px 16px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; transition: background 0.2s; }
 .sessions__item:hover { background: rgba(152, 162, 195, 0.08); }
 .sessions__item.active { border-left-color: var(--accent); background: rgba(152, 162, 195, 0.1); }
-.sessions__name { font: 400 24px/1.15 var(--serif); }
+.sessions__name { font: 400 21px/1.15 var(--serif); }
 .sessions__meta { font-size: 14px; color: var(--ink-3); }
 .sessions__skel { padding: 20px 16px; border-bottom: 1px solid var(--line); }
 .sessions__none { padding: 20px 0; color: var(--ink-3); }
@@ -34,7 +34,7 @@
 .plan__idx { flex: 0 0 20px; color: var(--ink-4); font-size: 14px; }
 .plan__obj { flex: 0 0 236px; min-width: 0; display: flex; align-items: center; gap: 14px; }
 .plan__obj > span:last-child { display: flex; flex-direction: column; min-width: 0; }
-.plan__name { font: 400 21px/1.1 var(--serif); }
+.plan__name { font: 400 18px/1.1 var(--serif); }
 .plan__peak { font-size: 12px; color: var(--ink-3); }
 .plan__bar { flex: 1; min-width: 120px; position: relative; height: 22px; border-radius: 4px; background: rgba(152, 162, 195, 0.1); overflow: hidden; }
 .plan__moon { position: absolute; top: 0; bottom: 0; right: 0; background: rgba(237, 239, 247, 0.09); }

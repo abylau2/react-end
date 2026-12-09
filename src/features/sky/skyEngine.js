@@ -1,6 +1,8 @@
 // Animated hero sky: Orion, real galaxy photographs turning slowly, particle galaxies,
 // meteors, a passing satellite, star dust under the pointer and a flash when a star is clicked.
 // Plain canvas code kept outside React; the component only mounts it and forwards pointer events.
+import { startLoop, bgDpr } from './renderLoop.js';
+
 export class SkyEngine {
   constructor({ onSelect, reduce } = {}) {
     this.onSelect = onSelect;
@@ -50,30 +52,23 @@ export class SkyEngine {
     });
     this.pg = [[.46, .1, 40, .9, .5], [.14, .42, 52, 1.1, -.4], [.84, .55, 44, .8, .9], [.04, .12, 34, .7, .2]].map(([nx, ny, R, inc, rot]) => ({
       nx, ny, R, inc, rot,
-      pts: Array.from({ length: 700 }, () => { const t = Math.pow(rnd(), .85); return { rad: t * R, th: Math.floor(rnd() * 2) * Math.PI + t * 5.2 + (rnd() - .5) * .55, t, c: rnd() }; })
+      pts: Array.from({ length: 420 }, () => { const t = Math.pow(rnd(), .85); return { rad: t * R, th: Math.floor(rnd() * 2) * Math.PI + t * 5.2 + (rnd() - .5) * .55, t, c: rnd() }; })
     }));
     this.nextSat = performance.now() + 7000;
     this.pos = [];
     this.t0 = performance.now();
     this.nextMeteor = this.t0 + 6000;
     this.reduce = this.forceReduce ?? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const loop = (now) => {
-      if (!this.cv) return;
-      this.draw(now, rnd);
-      this.raf = requestAnimationFrame(loop);
-    };
-    this.raf = requestAnimationFrame(loop);
+    this.stop = startLoop(el, (now) => { if (this.cv) this.draw(now, rnd); });
   }
   draw(now, rnd) {
     const el = this.cv, ctx = this.ctx;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = bgDpr();
     const W = el.clientWidth, H = el.clientHeight;
     if (!W || !H) return;
     if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#04060F'); bg.addColorStop(.6, '#0A1030'); bg.addColorStop(1, '#16204A');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); // the night gradient is the canvas's CSS background
     const a = this.reduce ? 0 : (now - this.t0) * 3e-7;
     const ca = Math.cos(a), sa = Math.sin(a);
     const px = W * .8, py = -H * .1;
@@ -82,8 +77,25 @@ export class SkyEngine {
       const x = nx * W - px, y = ny * H - py;
       return [px + x * ca - y * sa + ox, py + x * sa + y * ca + oy];
     };
+    // the dim field is drawn once into a layer and turned as a whole; only bright stars twinkle live
+    if (!this.layer || this.layerW !== W || this.layerH !== H || this.layerD !== dpr || Math.abs(a - this.layerA) > 6e-4) {
+      const L = this.layer || document.createElement('canvas');
+      L.width = Math.round(W * dpr); L.height = Math.round(H * dpr);
+      const c = L.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      for (const t of this.stars) {
+        if (t.m > .32) continue;
+        const al = Math.min(1, .25 + t.m * .9);
+        c.fillStyle = t.c < .18 ? 'rgba(170,195,255,' + al + ')' : t.c > .86 ? 'rgba(255,214,170,' + al + ')' : 'rgba(255,255,255,' + al + ')';
+        const x0 = t.x * W - px, y0 = t.y * H - py;
+        c.beginPath(); c.arc(px + x0 * ca - y0 * sa, py + x0 * sa + y0 * ca, .45 + t.m * 1.5, 0, 6.283); c.fill();
+      }
+      this.layer = L; this.layerW = W; this.layerH = H; this.layerD = dpr; this.layerA = a;
+    }
+    // the layer is re-painted every couple of seconds as the sky turns, so each frame is a plain offset copy
+    ctx.drawImage(this.layer, ox, oy, W, H);
     const tw = now * .0018;
     for (const t of this.stars) {
+      if (t.m <= .32) continue;
       const [x, y] = map(t.x, t.y);
       if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
       const al = Math.min(1, .25 + t.m * .9 + .12 * Math.sin(tw + t.p));
@@ -94,11 +106,16 @@ export class SkyEngine {
     for (const g of this.pg) {
       const [gx, gy] = map(g.nx, g.ny), ci = Math.cos(g.inc), cr = Math.cos(g.rot + a), sr = Math.sin(g.rot + a);
       this.glow(ctx, gx, gy, g.R * .9, [[0, 'rgba(255,230,190,.55)'], [.4, 'rgba(255,214,170,.14)'], [1, 'rgba(255,214,170,0)']]);
-      for (const q of g.pts) {
-        const an = q.th + (this.reduce ? 0 : (now - this.t0) * 1.1e-4 / (.35 + q.t));
-        const lx = Math.cos(an) * q.rad, ly = Math.sin(an) * q.rad * ci;
-        ctx.fillStyle = q.c < .3 ? 'rgba(170,200,255,.75)' : q.c > .85 ? 'rgba(255,200,150,.75)' : 'rgba(235,240,255,.6)';
-        ctx.fillRect(gx + lx * cr - ly * sr, gy + lx * sr + ly * cr, 1.2, 1.2);
+      const el2 = this.reduce ? 0 : (now - this.t0) * 1.1e-4;
+      for (const [lo, hi, col] of [[0, .3, 'rgba(170,200,255,.75)'], [.85, 1.01, 'rgba(255,200,150,.75)'], [.3, .85, 'rgba(235,240,255,.6)']]) {
+        ctx.fillStyle = col; ctx.beginPath();
+        for (const q of g.pts) {
+          if (q.c < lo || q.c >= hi) continue;
+          const an = q.th + el2 / (.35 + q.t);
+          const lx = Math.cos(an) * q.rad, ly = Math.sin(an) * q.rad * ci;
+          ctx.rect(gx + lx * cr - ly * sr, gy + lx * sr + ly * cr, 1.2, 1.2);
+        }
+        ctx.fill();
       }
     }
     ctx.save(); ctx.globalCompositeOperation = 'screen';
@@ -196,7 +213,7 @@ export class SkyEngine {
   }
   glow(ctx, x, y, r, stops) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
   destroy() {
-    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.stop) this.stop();
     this.cv = null;
   }
 }

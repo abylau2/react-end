@@ -1,16 +1,17 @@
 // 404 background: a black hole that follows the pointer and bends the starfield around it
 // (point-mass lensing: every star is pushed out by θE² / r, and a faint mirror image appears inside the ring).
+import { startLoop, bgDpr } from '../sky/renderLoop.js';
+
 export function mountBlackHole(cv) {
   const ctx = cv.getContext('2d');
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let s = 3; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const stars = Array.from({ length: 1400 }, () => ({ x: rnd(), y: rnd(), m: Math.pow(rnd(), 3), c: rnd() }));
-  let hx = .62, hy = .45, tx = .62, ty = .45, raf;
+  const stars = Array.from({ length: 900 }, () => ({ x: rnd(), y: rnd(), m: Math.pow(rnd(), 3), c: rnd() }));
+  let hx = .62, hy = .45, tx = .62, ty = .45;
   const move = (e) => { const r = cv.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; };
   window.addEventListener('pointermove', move);
   const draw = (now) => {
-    raf = requestAnimationFrame(draw);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    const dpr = bgDpr(), W = cv.clientWidth, H = cv.clientHeight;
     if (!W || !H) return;
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -41,6 +42,6 @@ export function mountBlackHole(cv) {
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, RE * .98, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,220,190,' + (.55 + .15 * Math.sin(t * 2)).toFixed(2) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, RE, 0, Math.PI * 2); ctx.stroke();
   };
-  raf = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); };
+  const stop = startLoop(cv, draw);
+  return () => { stop(); window.removeEventListener('pointermove', move); };
 }

@@ -5,6 +5,7 @@
 // local-time ring on the frame, exactly like the cardboard original.
 import { lst } from '../../../shared/astro.js';
 import { STARS, FIGURES, NAMED } from './brightStars.js';
+import { startLoop } from './renderLoop.js';
 
 const D2R = Math.PI / 180;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -39,10 +40,10 @@ export class PlanisphereEngine {
   }
   mount(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d');
-    const loop = (now) => { if (!this.cv) return; this.raf = requestAnimationFrame(loop); if (!document.hidden) this.draw(now); };
-    this.raf = requestAnimationFrame(loop);
+    // full rate only while the wheel is moving; at rest it barely changes, so redraw a few times a second
+    this.stop = startLoop(canvas, (now) => { if (this.cv) this.draw(now); }, () => (this.drag || this.intro !== false || this.mets.length || this.hover || Math.abs(this.target - this.offset) > 1e-3 ? 0 : 8));
   }
-  destroy() { cancelAnimationFrame(this.raf); this.cv = null; }
+  destroy() { if (this.stop) this.stop(); this.cv = null; }
   shownDate() { return new Date(Date.now() + this.offset * 3600e3); }
   nudge(hours) { this.target += hours; this.intro = false; }
   now() { this.target = 0; this.intro = false; }
@@ -98,8 +99,51 @@ export class PlanisphereEngine {
         this.offset = -9 * (1 - e) + this.target * e; if (k >= 1) this.intro = false;
       } else this.offset += (this.target - this.offset) * (this.reduce ? 1 : .14);
     }
-    const date = this.shownDate(), L = lst(date, this.site.lon), t = now / 1000;
-    const { cx, cy, Rd } = this;
+    this.R = R;
+    const { cx, cy, Rd } = this, [zx, zy] = this.proj(0, this.site.lat);
+    const date = this.shownDate(), L = lst(date, this.site.lon);
+    const key = W + 'x' + H + '@' + dpr;
+    if (this.key !== key) { this.key = key; this.discLayer = this.layer(dpr, (c) => this.paintDisc(c, R)); this.coverLayer = this.layer(dpr, (c) => this.paintCover(c, R)); }
+    // the star wheel is painted once and turned; objects are drawn live because their colour depends on altitude
+    ctx.save(); ctx.translate(this.cx, this.cy); ctx.rotate(-L * 15 * D2R); ctx.drawImage(this.discLayer, -this.cx, -this.cy, W, H); ctx.restore();
+    this.paintObjects(ctx, L, R);
+    const vis = this.visibleObjs;
+    // star names stay upright, so they are drawn live rather than turned with the wheel
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Rd * 1.03, 0, Math.PI * 2); ctx.clip();
+    ctx.font = '500 10px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillStyle = 'rgba(198,206,250,.6)';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    for (const k of NAMED) { const [ra, dec] = STARS[k]; const [x, y] = this.proj(L - ra, dec); ctx.fillText(k[0].toUpperCase() + k.slice(1), x + 6, y - 5); }
+    ctx.restore();
+    // meteors inside the window
+    if (!this.reduce && now > this.nextMet) {
+      this.nextMet = now + 5000 + Math.random() * 6000;
+      const a = Math.random() * Math.PI * 2; this.mets.push({ x: zx + Math.cos(a) * Rd * .25, y: zy + Math.sin(a) * Rd * .2, a: a + 2.4, t0: now });
+    }
+    this.mets = this.mets.filter((m) => now - m.t0 < 700);
+    for (const m of this.mets) {
+      const k = (now - m.t0) / 700, len = 60 * Math.sin(k * Math.PI), dx = Math.cos(m.a), dy = Math.sin(m.a);
+      const hx = m.x + dx * k * 120, hy = m.y + dy * k * 120;
+      const g = ctx.createLinearGradient(hx, hy, hx - dx * len, hy - dy * len); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - dx * len, hy - dy * len); ctx.stroke();
+    }
+    ctx.drawImage(this.coverLayer, 0, 0, W, H);
+    // pointer: current local time on the frame
+    ctx.save();
+    const loc = new Date(date.getTime() + this.site.tzOffsetMin * 6e4), lh = loc.getUTCHours() + loc.getUTCMinutes() / 60, pa = lh * 15 * D2R;
+    ctx.fillStyle = '#a5b1f2'; ctx.beginPath(); const pr = R * .9 - 1;
+    ctx.moveTo(cx + pr * Math.sin(pa), cy + pr * Math.cos(pa)); ctx.lineTo(cx + (pr + 10) * Math.sin(pa + .03), cy + (pr + 10) * Math.cos(pa + .03)); ctx.lineTo(cx + (pr + 10) * Math.sin(pa - .03), cy + (pr + 10) * Math.cos(pa - .03)); ctx.fill();
+    ctx.restore();
+    // hover ring
+    if (this.hover && !this.drag) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(this.hover.x, this.hover.y, 8, 0, Math.PI * 2); ctx.stroke(); }
+    // notify React about the shown time (throttled)
+    if (this.onChange && now - (this.lastNotify || 0) > 250) { this.lastNotify = now; this.onChange(date, vis); }
+  }
+  layer(dpr, paint) {
+    const c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height;
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); paint(x); return c;
+  }
+  paintDisc(ctx, R) {
+    const L = 0, t = 0; const { cx, cy, Rd } = this;
     // ---------- rotating disc ----------
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R * .9, 0, Math.PI * 2); ctx.closePath();
@@ -129,8 +173,29 @@ export class PlanisphereEngine {
       const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.35, 'rgba(210,222,255,.5)'); g.addColorStop(1, 'rgba(210,222,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.font = '500 10px "Hanken Grotesk", system-ui, sans-serif'; ctx.fillStyle = 'rgba(198,206,250,.6)';
-    for (const k of NAMED) { const [ra, dec] = STARS[k]; const [x, y] = this.proj(L - ra, dec); ctx.fillText(k[0].toUpperCase() + k.slice(1), x + 6, y - 5); }
+    // date ring on the disc edge
+    ctx.save();
+    const r1 = Rd * 1.035, r2 = R * .9;
+    ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI * 2); ctx.arc(cx, cy, r1, 0, Math.PI * 2, true); ctx.fillStyle = '#0d1336'; ctx.fill('evenodd');
+    const year = new Date().getFullYear();
+    ctx.strokeStyle = 'rgba(198,206,250,.55)'; ctx.fillStyle = 'rgba(220,226,248,.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let d = 0; d < 366; d += 1) {
+      const day = new Date(Date.UTC(year, 0, 1 + d, 24 - this.site.tzOffsetMin / 60 - 24, 0)); // local midnight
+      if (day.getUTCFullYear() !== year && d > 360) break;
+      const ra = lst(day, this.site.lon), a = (L - ra) * 15 * D2R;
+      const dom = new Date(day.getTime() + this.site.tzOffsetMin * 6e4).getUTCDate();
+      const len = dom === 1 ? 10 : dom % 5 === 0 ? 6 : 3;
+      ctx.beginPath(); ctx.moveTo(cx + r1 * Math.sin(a), cy + r1 * Math.cos(a)); ctx.lineTo(cx + (r1 + len) * Math.sin(a), cy + (r1 + len) * Math.cos(a)); ctx.lineWidth = dom === 1 ? 1.4 : .8; ctx.stroke();
+      if (dom === 15) {
+        const m = new Date(day.getTime() + this.site.tzOffsetMin * 6e4).getUTCMonth(), rr = (r1 + r2) / 2 + 3;
+        ctx.save(); ctx.translate(cx + rr * Math.sin(a), cy + rr * Math.cos(a)); ctx.rotate(-a); ctx.font = '600 10px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillText(MONTHS[m], 0, 0); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  paintObjects(ctx, L, R) {
+    const { cx, cy, Rd } = this;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R * .9, 0, Math.PI * 2); ctx.clip();
     // Messier objects
     const vis = [];
     for (const o of this.objects) {
@@ -142,26 +207,10 @@ export class PlanisphereEngine {
       vis.push({ id: o.id, name: o.name, x, y, alt });
     }
     this.visibleObjs = vis;
-    // date ring on the disc edge
     ctx.restore();
-    ctx.save();
-    const r1 = Rd * 1.035, r2 = R * .9;
-    ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI * 2); ctx.arc(cx, cy, r1, 0, Math.PI * 2, true); ctx.fillStyle = '#0d1336'; ctx.fill('evenodd');
-    const year = date.getFullYear();
-    ctx.strokeStyle = 'rgba(198,206,250,.55)'; ctx.fillStyle = 'rgba(220,226,248,.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let d = 0; d < 366; d += 1) {
-      const day = new Date(Date.UTC(year, 0, 1 + d, 24 - this.site.tzOffsetMin / 60 - 24, 0)); // local midnight
-      if (day.getUTCFullYear() !== year && d > 360) break;
-      const ra = lst(day, this.site.lon), a = (L - ra) * 15 * D2R;
-      const dom = new Date(day.getTime() + this.site.tzOffsetMin * 6e4).getUTCDate();
-      const len = dom === 1 ? 10 : dom % 5 === 0 ? 6 : 3;
-      ctx.beginPath(); ctx.moveTo(cx + r1 * Math.sin(a), cy + r1 * Math.cos(a)); ctx.lineTo(cx + (r1 + len) * Math.sin(a), cy + (r1 + len) * Math.cos(a)); ctx.lineWidth = dom === 1 ? 1.4 : .8; ctx.stroke();
-      if (dom === 15) {
-        const m = new Date(day.getTime() + this.site.tzOffsetMin * 6e4).getUTCMonth(), rr = (r1 + r2) / 2 + 3;
-        ctx.save(); ctx.translate(cx + rr * Math.sin(a), cy + rr * Math.cos(a)); ctx.rotate(-a); ctx.font = '600 10px "Hanken Grotesk", system-ui, sans-serif'; ctx.fillText(MONTHS[m], 0, 0); ctx.restore();
-      }
-    }
-    ctx.restore();
+  }
+  paintCover(ctx, R) {
+    const { cx, cy, Rd } = this;
     // ---------- fixed cover with the horizon window ----------
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, Rd * 1.03, 0, Math.PI * 2);
@@ -173,8 +222,8 @@ export class PlanisphereEngine {
     // engraving on the cover, above the window
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const ty = cy - Rd * .62;
-    ctx.fillStyle = 'rgba(198,206,250,.55)'; ctx.font = 'italic 400 ' + Math.round(R * .085) + 'px "Cormorant Garamond", Georgia, serif'; ctx.fillText('Zenith planisphere', cx, ty);
-    ctx.fillStyle = 'rgba(198,206,250,.35)'; ctx.font = '600 ' + Math.max(8, Math.round(R * .03)) + 'px "Hanken Grotesk", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(198,206,250,.55)'; ctx.font = 'italic 400 ' + Math.round(R * .085) + 'px "Spectral", Georgia, serif'; ctx.fillText('Zenith planisphere', cx, ty);
+    ctx.fillStyle = 'rgba(198,206,250,.35)'; ctx.font = '600 ' + Math.max(8, Math.round(R * .03)) + 'px "IBM Plex Sans", system-ui, sans-serif';
     ctx.fillText('FOR LATITUDE 43° NORTH  ·  ALMATY', cx, ty + R * .075);
     ctx.fillText('TURN THE DISC TO SET DATE AND TIME', cx, ty + R * .12);
     ctx.restore();
@@ -187,23 +236,11 @@ export class PlanisphereEngine {
     // zenith
     const [zx, zy] = this.proj(0, this.site.lat); ctx.strokeStyle = 'rgba(237,239,247,.6)'; ctx.beginPath(); ctx.moveTo(zx - 5, zy); ctx.lineTo(zx + 5, zy); ctx.moveTo(zx, zy - 5); ctx.lineTo(zx, zy + 5); ctx.stroke();
     // cardinal points just inside the horizon
-    ctx.fillStyle = 'rgba(237,239,247,.75)'; ctx.font = '600 11px "Hanken Grotesk", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(237,239,247,.75)'; ctx.font = '600 11px "IBM Plex Sans", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     [['N', 0], ['E', 30], ['S', 60], ['W', 90]].forEach(([lbl, i]) => { const [h, dec] = this.horizon[i]; const [x, y] = this.proj(h, dec); const k = .9; ctx.fillText(lbl, zx + (x - zx) * k, zy + (y - zy) * k); });
-    ctx.fillStyle = 'rgba(231,169,200,.7)'; ctx.font = '500 9px "Hanken Grotesk", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(231,169,200,.7)'; ctx.font = '500 9px "IBM Plex Sans", system-ui, sans-serif';
     { const [h, dec] = this.ring30[60]; const [x, y] = this.proj(h, dec); ctx.fillText('30°', x, y - 8); }
     ctx.restore();
-    // meteors inside the window
-    if (!this.reduce && now > this.nextMet) {
-      this.nextMet = now + 5000 + Math.random() * 6000;
-      const a = Math.random() * Math.PI * 2; this.mets.push({ x: zx + Math.cos(a) * Rd * .25, y: zy + Math.sin(a) * Rd * .2, a: a + 2.4, t0: now });
-    }
-    this.mets = this.mets.filter((m) => now - m.t0 < 700);
-    for (const m of this.mets) {
-      const k = (now - m.t0) / 700, len = 60 * Math.sin(k * Math.PI), dx = Math.cos(m.a), dy = Math.sin(m.a);
-      const hx = m.x + dx * k * 120, hy = m.y + dy * k * 120;
-      const g = ctx.createLinearGradient(hx, hy, hx - dx * len, hy - dy * len); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - dx * len, hy - dy * len); ctx.stroke();
-    }
     // ---------- fixed frame: local-time ring ----------
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.arc(cx, cy, R * .9, 0, Math.PI * 2, true);
@@ -217,17 +254,9 @@ export class PlanisphereEngine {
       ctx.beginPath(); ctx.moveTo(cx + r0 * Math.sin(a), cy + r0 * Math.cos(a)); ctx.lineTo(cx + rl * Math.sin(a), cy + rl * Math.cos(a)); ctx.stroke();
       if (big && hr % 2 === 0) {
         const rr = R * .955; ctx.save(); ctx.translate(cx + rr * Math.sin(a), cy + rr * Math.cos(a)); ctx.rotate(-a);
-        ctx.font = '500 10px "Hanken Grotesk", system-ui, sans-serif'; ctx.fillText(String(hr).padStart(2, '0'), 0, 1); ctx.restore();
+        ctx.font = '500 10px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillText(String(hr).padStart(2, '0'), 0, 1); ctx.restore();
       }
     }
-    // pointer: current local time on the frame
-    const loc = new Date(date.getTime() + this.site.tzOffsetMin * 6e4), lh = loc.getUTCHours() + loc.getUTCMinutes() / 60, pa = lh * 15 * D2R;
-    ctx.fillStyle = '#a5b1f2'; ctx.beginPath(); const pr = R * .9 - 1;
-    ctx.moveTo(cx + pr * Math.sin(pa), cy + pr * Math.cos(pa)); ctx.lineTo(cx + (pr + 10) * Math.sin(pa + .03), cy + (pr + 10) * Math.cos(pa + .03)); ctx.lineTo(cx + (pr + 10) * Math.sin(pa - .03), cy + (pr + 10) * Math.cos(pa - .03)); ctx.fill();
     ctx.restore();
-    // hover ring
-    if (this.hover && !this.drag) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(this.hover.x, this.hover.y, 8, 0, Math.PI * 2); ctx.stroke(); }
-    // notify React about the shown time (throttled)
-    if (this.onChange && now - (this.lastNotify || 0) > 250) { this.lastNotify = now; this.onChange(date, vis); }
   }
 }

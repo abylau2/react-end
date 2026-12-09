@@ -1,4 +1,6 @@
 // Two simulations for the home page: Betelgeuse going supernova, and the Sun with spots and flares.
+import { startLoop } from './renderLoop.js';
+
 export class FxEngine {
   constructor({ onPhase } = {}) {
     this.onPhase = onPhase;
@@ -22,8 +24,7 @@ export class FxEngine {
     this.fb = Array.from({ length: 16 }, () => ({ a: rnd() * 6.28, r: rnd(), p: rnd() * 6.28 }));
     this.spots = [{ lon: .3, lat: .35, r: .07 }, { lon: 1.7, lat: -.25, r: .05 }, { lon: 2.5, lat: .1, r: .04 }];
     this.parts = null; this.flares = []; this.nextFlare = performance.now() + 2500; this.cap = 'idle';
-    const loop = (now) => { if (!this.fx) return; this.drawFx(now); this.fraf = requestAnimationFrame(loop); };
-    this.fraf = requestAnimationFrame(loop);
+    this.stopFx = startLoop(el, (now) => { if (this.fx) this.drawFx(now); });
   }
   fxMode() { return this.mode || 'nova'; }
   setCap(c) { if (this.cap !== c) { this.cap = c; if (this.onPhase) this.onPhase(c); } }
@@ -100,7 +101,7 @@ export class FxEngine {
   }
   glow(ctx, x, y, r, stops) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
   destroy() {
-    if (this.fraf) cancelAnimationFrame(this.fraf);
+    if (this.stopFx) this.stopFx();
     this.fx = null;
   }
 }

@@ -2,7 +2,7 @@
 .nav--overlay { border-bottom: 0; }
 .top-overlay { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
 .nav__inner { max-width: var(--maxw); margin: 0 auto; min-height: 76px; padding: 0 var(--gutter); display: flex; align-items: center; gap: 12px 32px; }
-.nav__brand { display: flex; align-items: center; gap: 10px; font: 500 28px/1 var(--serif); padding: 10px 0; }
+.nav__brand { display: flex; align-items: center; gap: 10px; font: 500 24px/1 var(--serif); padding: 10px 0; }
 .nav__links { display: flex; gap: 4px 28px; flex: 1; font-size: 15px; }
 .nav__links a { color: var(--ink-3); padding: 14px 0 10px; border-bottom: 1px solid transparent; transition: color 0.2s; }
 .nav__links a:hover { color: var(--ink); }
