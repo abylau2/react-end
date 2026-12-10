@@ -19,7 +19,7 @@ React end-term project.
 
 ## Design
 
-The interface is a printed star atlas in deep space, after Messier's own catalogue of 1781. Headings are set in IM Fell, the text in EB Garamond. The home page is tonight's southern sky drawn as an engraved plate, with real photographs laid on it, twinkling stars and meteors; named stars open a card, red marks show their object under a glass. Catalogue plates focus like an eyepiece on hover and open into the object page like a camera iris (View Transitions API). Animation uses CSS transforms or one requestAnimationFrame loop that writes transforms directly, stops off screen and in hidden tabs, and respects `prefers-reduced-motion`.
+The interface is a printed star atlas in deep space, after Messier's own catalogue of 1781. Headings are set in Cormorant Garamond, the text in Instrument Sans. The home page is tonight's southern sky drawn as an engraved plate, with real photographs laid on it, twinkling stars and meteors; named stars open a card, red marks show their object under a glass. Catalogue plates focus like an eyepiece on hover and open into the object page like a camera iris (View Transitions API). Animation uses CSS transforms or one requestAnimationFrame loop that writes transforms directly, stops off screen and in hidden tabs, and respects `prefers-reduced-motion`.
 
 ## Tech stack
 
