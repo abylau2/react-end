@@ -4,14 +4,16 @@
 .obj-crumbs__nav a:hover { color: var(--accent); }
 
 /* Full-bleed photograph inside an engraved frame, with the number laid over it */
-.ohero { position: relative; height: clamp(440px, 46vw, 680px); overflow: hidden; border-block: 1px solid var(--line-strong); background: var(--bg); }
-.ohero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; view-transition-name: obj-ep; }
+.ohero { position: relative; height: clamp(440px, 46vw, 680px); overflow: hidden; border-block: 1px solid var(--line-strong); background: transparent; }
+.ohero__img { position: absolute; top: 0; bottom: 0; right: max(0px, calc(50% - 760px)); left: auto; height: 100%; width: auto; aspect-ratio: 1; object-fit: cover; view-transition-name: obj-ep;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+.ohero__none { left: 0; right: 0; width: 100%; -webkit-mask-image: none; mask-image: none; }
 .ohero__none { display: grid; place-items: center; color: var(--ink-3); }
-.ohero__kb { animation: ohero-kb 40s ease-in-out infinite alternate; will-change: transform; }
-@keyframes ohero-kb { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
-.ohero__bloom { position: absolute; left: 0; top: 0; width: 25%; height: 25%; object-fit: cover; object-position: 60% 45%; filter: blur(5px) brightness(1.5) saturate(1.3); opacity: .2; transform-origin: 0 0; transform: scale(4); animation: ohero-breathe 7s ease-in-out infinite; will-change: opacity; pointer-events: none; }
+.ohero__kb { animation: ohero-kb 24s ease-in-out infinite alternate; will-change: transform; }
+@keyframes ohero-kb { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.06) rotate(2deg); } }
+.ohero__bloom { position: absolute; top: 0; right: max(0px, calc(50% - 760px)); height: 25%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; filter: blur(5px) brightness(1.5) saturate(1.3); opacity: .2; transform-origin: 100% 0; transform: scale(4); animation: ohero-breathe 7s ease-in-out infinite; will-change: opacity; pointer-events: none; }
 @keyframes ohero-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .42; } }
-.ohero__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 4, 10, .92), rgba(3, 4, 10, .5) 32%, rgba(3, 4, 10, 0) 58%), linear-gradient(0deg, var(--bg), rgba(3, 4, 10, 0) 38%); }
+.ohero__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--bg), rgba(3, 4, 10, 0) 30%); }
 .ohero__tw { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, rgba(200, 210, 255, .5) 28%, transparent 70%); animation: plate-tw 3.6s ease-in-out infinite; }
 @keyframes plate-tw { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
 .ohero__frame { position: absolute; inset: 22px; border: 1px solid rgba(212, 217, 242, .5); pointer-events: none;
