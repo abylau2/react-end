@@ -1,8 +1,8 @@
 /* The engraved plate: a double neatline with graduated edges, like a printed star atlas */
-.plate { position: relative; padding: 10px; border: 1px solid var(--ink); }
+.plate { position: relative; padding: 10px; border: 1px solid var(--ink); box-shadow: 0 0 80px 10px rgba(90, 80, 200, .14); }
 .plate__ticks { position: absolute; left: 10px; right: 10px; height: 5px; opacity: .65; background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 13px); }
 .plate__ticks--top { top: 0; } .plate__ticks--bottom { bottom: 0; }
-.plate__sky { position: relative; width: 100%; outline: 1.5px solid var(--ink); background: var(--bg); }
+.plate__sky { position: relative; width: 100%; outline: 1.5px solid var(--ink); background: rgba(3, 4, 10, .6); }
 .plate__art { position: relative; width: 100%; overflow: hidden; container-type: inline-size; }
 .plate__chart { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 .plate__neb { position: absolute; inset: 0; pointer-events: none; background:
@@ -41,14 +41,14 @@
 .plate__star:focus-visible { outline: none; }
 
 /* The glass: hover a red mark and the object itself appears in the lens */
-.plate__glass { position: absolute; z-index: 2; width: 10cqw; height: 10cqw; transform: translate(26px, -50%); pointer-events: none; transition: left .6s var(--ease), top .6s var(--ease); }
-.plate__glass.is-left { transform: translate(calc(-100% - 26px), -50%); }
-.plate__lens { position: absolute; inset: 0; border-radius: 50%; padding: 6px; border: 1.5px solid var(--ink); background: var(--bg); box-shadow: 0 0 40px 6px rgba(170, 179, 255, .18); animation: lens-in .7s var(--ease) both; }
+.plate__glass { position: absolute; z-index: 2; width: 7.5cqw; height: 7.5cqw; transform: translate(22px, -50%); pointer-events: none; transition: left .6s var(--ease), top .6s var(--ease); }
+.plate__glass.is-left { transform: translate(calc(-100% - 22px), -50%); }
+.plate__lens { position: absolute; inset: 0; border-radius: 50%; padding: 4px; border: 1.5px solid var(--ink); background: var(--bg); box-shadow: 0 0 40px 6px rgba(170, 179, 255, .18); animation: lens-in .7s var(--ease) both; }
 .plate__lens img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--ink); transform: scale(1); }
 @keyframes lens-in { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-.plate__handle { position: absolute; left: 82%; top: 82%; width: 1.2cqw; height: 4.6cqw; transform: rotate(-45deg); transform-origin: 50% 0; border: 1.4px solid var(--ink); background: var(--bg); }
+.plate__handle { position: absolute; left: 82%; top: 82%; width: 1cqw; height: 3.4cqw; transform: rotate(-45deg); transform-origin: 50% 0; border: 1.4px solid var(--ink); background: var(--bg); }
 .plate__glass.is-left .plate__handle { left: 4%; transform: rotate(45deg); }
-.plate__glass-cap { position: absolute; top: 50%; left: calc(100% + 2.4cqw); transform: translateY(-50%); width: 17cqw; padding: .7cqw .9cqw; border: 1px solid rgba(170, 179, 255, .5); background: rgba(3, 4, 10, .7); font-size: max(11px, 1.05cqw); line-height: 1.35; color: var(--accent); }
+.plate__glass-cap { position: absolute; top: 50%; left: calc(100% + 2.4cqw); transform: translateY(-50%); width: 15cqw; padding: .6cqw .8cqw; border: 1px solid rgba(170, 179, 255, .5); background: rgba(3, 4, 10, .7); font-size: max(11px, 1.05cqw); line-height: 1.35; color: var(--accent); }
 .plate__glass.is-left .plate__glass-cap { left: auto; right: calc(100% + 2.4cqw); }
 
 .plate__card { position: absolute; z-index: 4; width: 300px; animation: card-in .35s ease-out both; }

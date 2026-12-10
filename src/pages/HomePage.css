@@ -1,4 +1,18 @@
-.home-plate { padding: 14px clamp(12px, 2vw, 28px) 0; }
+.home-plate { position: relative; z-index: 0; padding: 18px clamp(14px, 3.5vw, 56px) 0; }
+/* the night sky does not stop at the plate's frame: it runs on behind the page, up under the menu and down past the hour scale */
+.home-plate::before { content: ''; position: absolute; left: 0; right: 0; top: -90px; bottom: -220px; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 37% 71%, #dfe4ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 63% 9%, #c9d0f5 50%, transparent 52%), radial-gradient(1.5px 1.5px at 81% 54%, #fff 50%, transparent 52%),
+    radial-gradient(.9px .9px at 23% 46%, #dfe4ff 50%, transparent 52%), radial-gradient(1.1px 1.1px at 92% 27%, #fff 50%, transparent 52%),
+    radial-gradient(.8px .8px at 51% 88%, #c9d0f5 50%, transparent 52%), radial-gradient(1px 1px at 5% 83%, #fff 50%, transparent 52%),
+    radial-gradient(55% 45% at 6% 12%, rgba(98, 74, 190, .42), transparent 70%),
+    radial-gradient(45% 50% at 50% 40%, rgba(70, 60, 160, .22), transparent 70%),
+    radial-gradient(55% 55% at 96% 80%, rgba(42, 86, 190, .36), transparent 70%),
+    radial-gradient(40% 40% at 80% 5%, rgba(120, 80, 190, .2), transparent 70%);
+  background-size: 260px 240px, 260px 240px, 260px 240px, 260px 240px, 190px 170px, 190px 170px, 190px 170px, 190px 170px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .cartouche { position: absolute; left: 2%; bottom: 4%; width: min(420px, 31%); z-index: 3; background: linear-gradient(180deg, rgba(3, 4, 10, .72), rgba(3, 4, 10, .88)); border: 1px solid rgba(212, 217, 242, .45); padding: 4px; }
 .cartouche__in { border: 1px solid rgba(212, 217, 242, .25); padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 10px; }
 .cartouche__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; }
@@ -21,7 +35,7 @@
 .hscale__now-label { position: absolute; top: -8px; transform: translateX(8px); font-size: 15px; color: var(--now); white-space: nowrap; }
 
 .home-section { padding-top: 96px; }
-.home-section .np { max-width: 1000px; margin-inline: auto; }
+.home-section .np { max-width: 860px; margin-inline: auto; }
 .home-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; margin-bottom: 18px; }
 .home-plates { padding-bottom: 24px; }
 .home-plates__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 44px 30px; margin-top: 12px; }

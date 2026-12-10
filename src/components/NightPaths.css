@@ -43,3 +43,4 @@ a.np__peak:hover .np__id { color: var(--accent); }
 .np--sky .np__now { top: 6px; transform: translateX(8px); }
 .np--sky .np__head-label { bottom: auto; top: 8px; }
 .np--sky.np--many { padding: 0; }
+.np--sky .np__mover { width: 50px; height: 50px; }
