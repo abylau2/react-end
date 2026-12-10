@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PlateSky from '../features/atlas/PlateSky.jsx';
 import NightPaths from '../components/NightPaths.jsx';
+import ObjectCard from '../components/ObjectCard.jsx';
+import { useUserData } from '../context/UserDataContext.jsx';
 import { useNight } from '../hooks/useNight.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -52,6 +54,7 @@ export default function HomePage() {
   useDocumentTitle('Tonight');
   const night = useNight();
   const { user } = useAuth();
+  const { observedIds } = useUserData();
   const query = { visible: true, night: night.date, lat: SITE.lat, lon: SITE.lon, tz: SITE.tzOffsetMin, sort: 'magnitude', limit: 24 };
   const { data, error } = useFetch((signal) => listObjects(query, { signal }), [night.date]);
   const rise = useMemo(() => orionRise(night), [night]);
@@ -106,9 +109,24 @@ export default function HomePage() {
           <Link className="link" to="/catalog?visible=1">See all {total ?? ''} in the catalogue</Link>
         </div>
         {error ? <p className="notice notice--error">The night chart needs the catalogue, which didn't load. {error.message}</p>
-          : paths.length ? <NightPaths items={paths} night={night} label="Tonight's brightest objects crossing the sky over Almaty" />
+          : paths.length ? <NightPaths sky items={paths} night={night} label="Tonight's brightest objects crossing the sky over Almaty" />
           : <div className="skeleton" style={{ aspectRatio: '1200 / 270' }} aria-label="Loading tonight's chart" role="status" />}
       </section>
+
+      {data && (
+        <section className="container home-section home-plates">
+          <div className="home-section__head">
+            <div>
+              <h2 className="section-title">The best plates tonight</h2>
+              <p className="lede">The brightest objects above the ridge. Hold the pointer over a plate to bring it into focus.</p>
+            </div>
+            <Link className="link" to="/catalog?visible=1&sort=magnitude">Open the catalogue</Link>
+          </div>
+          <div className="home-plates__grid">
+            {data.data.filter((o) => o.image).slice(0, 4).map((o) => <ObjectCard key={o.id} object={o} observed={observedIds.has(o.id)} />)}
+          </div>
+        </section>
+      )}
 
       <section className="container home-end">
         <p>Pick what you want to see, and Zenith puts it in order of when each object is highest.</p>

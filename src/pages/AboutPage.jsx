@@ -7,7 +7,7 @@ const HISTORY = [
   ['1758', 'm1', 'Charles Messier, hunting a comet, finds a fuzzy patch in Taurus that never moves. It becomes M 1.'],
   ['1774', 'm42', 'He publishes his first list of 45 objects, so other comet hunters stop mistaking them for comets.'],
   ['1781', 'm57', 'The final list of 103 objects appears in the Connaissance des Temps.'],
-  ['1921 to 1966', 'm13', 'Later astronomers add M 104 to M 110 from his notes and those of his colleague Méchain.']
+  ['1921 to 1966', 'm104', 'Later astronomers add M 104 to M 110 from his notes and those of his colleague Méchain.']
 ];
 
 export default function AboutPage() {

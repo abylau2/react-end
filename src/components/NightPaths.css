@@ -36,3 +36,10 @@ a.np__peak:hover .np__id { color: var(--accent); }
   .np__tag { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .np__arc { animation: none; stroke-dashoffset: 0; } }
+.np--sky .np__plot { overflow: hidden; border: 1px solid var(--line-strong); outline: 1px solid var(--line-strong); outline-offset: 5px; }
+.np--sky .np__svg { overflow: hidden; }
+.np--sky .np__hours { bottom: 8px; }
+.np--sky .np__peak { transform: translate(-50%, -150%) !important; }
+.np--sky .np__now { top: 6px; transform: translateX(8px); }
+.np--sky .np__head-label { bottom: auto; top: 8px; }
+.np--sky.np--many { padding: 0; }

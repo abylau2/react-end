@@ -7,6 +7,9 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js';
 import './NightPaths.css';
 
 const STEP = 5 * 60000;
+let _s = 11;
+const _r = () => ((_s = (_s * 16807) % 2147483647) / 2147483647);
+const STARS = Array.from({ length: 110 }, () => [Math.round(_r() * 1200), Math.round(_r() * 250), [0.5, 0.7, 0.9][Math.floor(_r() * 3)]]);
 
 /** A jagged ridge line along the bottom, seeded so it never changes between renders. */
 function ridgePath(W, base) {
@@ -29,10 +32,11 @@ function ridgePath(W, base) {
  * variant "many": several objects, labels at their peaks. variant "single": one object over the Alatau
  * ridge, with plain-language moments (clears the ridge, best view, sinks into the haze, sets).
  */
-export default function NightPaths({ items, night, variant = 'many', minAlt = 30, loopSeconds = 14, onActive, label }) {
+export default function NightPaths({ items, night, variant = 'many', minAlt = 30, loopSeconds = 14, onActive, label, sky = false }) {
   const single = variant === 'single';
-  const W = 1200, H = single ? 340 : 270;
-  const base = single ? 280 : H - 8;
+  const scenic = single || sky;
+  const W = 1200, H = single ? 340 : sky ? 330 : 270;
+  const base = single ? 280 : sky ? 286 : H - 8;
   const reduce = useReducedMotion();
   const wrapRef = useRef(null);
   const moverRefs = useRef([]);
@@ -56,7 +60,7 @@ export default function NightPaths({ items, night, variant = 'many', minAlt = 30
       }
       return { o, alts, peak };
     });
-    const maxAlt = single ? Math.max(50, tracks[0].alts[tracks[0].peak] + 22) : Math.min(90, Math.max(40, ...tracks.map((t) => t.alts[t.peak])) + 8);
+    const maxAlt = single ? Math.max(50, tracks[0].alts[tracks[0].peak] + 22) : Math.max(40, ...tracks.map((t) => t.alts[t.peak])) + (sky ? 22 : 8);
     const X = (i) => (i / (n - 1)) * W;
     const Y = (a) => base - (Math.max(a, single ? -6 : 0) / maxAlt) * (base - (single ? 30 : 34));
     const paths = tracks.map((tr) => {
@@ -74,7 +78,7 @@ export default function NightPaths({ items, night, variant = 'many', minAlt = 30
       const h = new Date(t).getUTCHours() + SITE.tzOffsetMin / 60;
       if (Math.round(h) % 2 === 0) hours.push({ x: ((t - t0) / (t1 - t0)) * 100, label: `${(Math.round(h) + 24) % 24}h` });
     }
-    const ridge = single ? ridgePath(W, base) : null;
+    const ridge = scenic ? ridgePath(W, base) : null;
     return { t0, t1, n, tracks, paths, X, Y, hours, ridge, maxAlt };
   }, [items, night, single, base, minAlt]);
 
@@ -148,7 +152,7 @@ export default function NightPaths({ items, night, variant = 'many', minAlt = 30
   const nowAlt = single && inNight ? Math.round(altitude(items[0].ra, items[0].dec, new Date(now), SITE.lat, SITE.lon)) : null;
 
   return (
-    <figure className={`np np--${variant}`} aria-label={label}>
+    <figure className={`np np--${variant} ${sky ? 'np--sky' : ''}`} aria-label={label}>
       <div className="np__plot" ref={wrapRef} style={{ aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="np__svg" aria-hidden="true">
           <defs>
@@ -158,7 +162,8 @@ export default function NightPaths({ items, night, variant = 'many', minAlt = 30
             <linearGradient id="np-haze" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#9aa2cc" stopOpacity="0" /><stop offset="1" stopColor="#9aa2cc" stopOpacity=".18" /></linearGradient>
             <pattern id="np-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#d4d9f2" strokeWidth=".9" opacity=".6" /></pattern>
           </defs>
-          {single && <rect width={W} height={base} fill={`url(#np-sky-${variant})`} />}
+          {scenic && <rect width={W} height={base} fill={`url(#np-sky-${variant})`} />}
+          {scenic && STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#dfe4ff" opacity={0.3 + (i % 3) * 0.25} />)}
           {geo.hours.map((h) => <path key={h.x} d={`M${(h.x / 100) * W} 0V${base}`} stroke="#d4d9f2" strokeWidth=".5" opacity=".08" vectorEffect="non-scaling-stroke" />)}
           {single && <rect y={geo.Y(minAlt)} width={W} height={base - geo.Y(minAlt)} fill="url(#np-haze)" />}
           {single && <path d={`M0 ${geo.Y(minAlt)}H${W}`} stroke="#9aa2cc" strokeDasharray="5 6" opacity=".7" vectorEffect="non-scaling-stroke" />}
@@ -170,7 +175,7 @@ export default function NightPaths({ items, night, variant = 'many', minAlt = 30
           ))}
           {nowX !== null && <path d={`M${nowX} 0V${base}`} stroke="var(--now)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
           {ridgeD && <><path d={ridgeD} fill="#03040a" /><path d={ridgeD} fill="url(#np-hatch)" opacity=".5" /></>}
-          {!single && <path d={`M0 ${base}H${W}`} stroke="#d4d9f2" opacity=".45" vectorEffect="non-scaling-stroke" />}
+          {!scenic && <path d={`M0 ${base}H${W}`} stroke="#d4d9f2" opacity=".45" vectorEffect="non-scaling-stroke" />}
         </svg>
 
         {!single && geo.tracks.map((tr, k) => {
