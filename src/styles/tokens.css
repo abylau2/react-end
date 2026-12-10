@@ -20,12 +20,12 @@
   --now: #ff6a4d;
   --ok: #8fd8b0;
   --err: #f2a093;
-  /* type: engraved display for headings, a light book face for everything else */
-  --display: 'IM Fell French Canon', 'EB Garamond', Georgia, serif;
-  --sans: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  --cond: 'IM Fell French Canon', 'EB Garamond', Georgia, serif;
-  --mono: 'EB Garamond', Georgia, serif;
-  --sc: 'IM Fell English SC', 'EB Garamond', Georgia, serif;
+  /* type: a crisp high-contrast Garamond for headings, a quiet modern sans for reading and data */
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --cond: 'Cormorant Garamond', Georgia, serif;
+  --mono: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --sc: 'Cormorant Garamond', Georgia, serif;
   --gutter: clamp(20px, 5vw, 64px);
   --maxw: 1400px;
   --radius: 2px;

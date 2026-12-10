@@ -23,7 +23,7 @@ main:focus { outline: none; }
 .obj-card__num { font-size: 26px; line-height: 1; color: var(--ink); }
 .obj-card__ep img { transition: transform 0.9s var(--ease); }
 .obj-card__link:hover .obj-card__ep img { transform: scale(1.06); }
-.obj-card__name { font: 500 16px/1.25 var(--sans); color: var(--ink-2); transition: color 0.2s; }
+.obj-card__name { font: 500 16px/1.25 var(--sans); font-size-adjust: .43; color: var(--ink-2); transition: color 0.2s; }
 .obj-card__link:hover .obj-card__name { color: var(--accent); }
 .obj-card__meta { font-size: 14px; color: var(--ink-3); }
 .obj-card__foot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-3); }

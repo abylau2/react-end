@@ -8,15 +8,10 @@ import { toggleNightVision, useNightVision } from '../fx/nightVision.js';
 const night0 = nightInfo(tonightDate());
 // more of the deep sky floating over the plate: real photographs, placed clear of the form
 const EXTRA = [
-  { src: '/objects/m45.jpg', l: '38%', t: '3%', w: '15%' },
-  { src: '/objects/m42.jpg', l: '56%', t: '52%', w: '14%', d: '-3s' },
-  { src: '/objects/m8.jpg', l: '72%', t: '66%', w: '17%', d: '-6s' },
-  { src: '/objects/m27.jpg', l: '3%', t: '46%', w: '11%', d: '-2s' },
-  { src: '/objects/m13.jpg', l: '80%', t: '36%', w: '12%', d: '-8s' },
-  { src: '/objects/m57.jpg', l: '27%', t: '30%', w: '6%', d: '-4s' },
-  { src: '/objects/m33.jpg', l: '16%', t: '74%', w: '13%', spin: true },
-  { src: '/objects/m1.jpg', l: '62%', t: '20%', w: '7%', d: '-5s' },
-  { src: '/objects/m104.jpg', l: '42%', t: '84%', w: '12%', d: '-7s' }
+  { src: '/objects/m45.jpg', l: '40%', t: '2%', w: '14%' },
+  { src: '/objects/m13.jpg', l: '80%', t: '38%', w: '10%', d: '-8s' },
+  { src: '/objects/m57.jpg', l: '29%', t: '30%', w: '5%', d: '-4s' },
+  { src: '/objects/m8.jpg', l: '72%', t: '66%', w: '15%', d: '-6s' }
 ];
 const TWINKLE = [['22%', '12%'], ['48%', '40%'], ['66%', '9%'], ['34%', '62%'], ['88%', '22%'], ['9%', '33%'], ['54%', '82%']];
 const AuthSkyContext = createContext({ jump: () => {} });

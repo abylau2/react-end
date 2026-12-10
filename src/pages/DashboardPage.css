@@ -11,7 +11,7 @@
 .ldisc { width: 100%; height: auto; display: block; overflow: visible; }
 .ldisc__face { fill: #070a1a; stroke: var(--ink); stroke-width: 1.2; }
 .ldisc__grid { fill: none; stroke: var(--ink); stroke-width: .5; opacity: .22; }
-.ldisc__hour { fill: var(--ink-3); font: 15px var(--sans); text-anchor: middle; }
+.ldisc__hour { fill: var(--ink-3); font: 15px var(--sans); font-size-adjust: .43; text-anchor: middle; }
 .ldisc__tick { stroke: var(--ink); stroke-width: 1; opacity: .45; }
 .ldisc__tick.is-on { stroke: var(--accent); stroke-width: 2.4; opacity: 0; animation: tick-on .4s ease both; }
 @keyframes tick-on { to { opacity: 1; } }
@@ -21,7 +21,7 @@
 .ldisc__pt circle:last-of-type { fill: none; stroke: var(--ink); stroke-width: .8; opacity: .55; transition: opacity .3s; }
 .ldisc__pt.is-lit circle:last-of-type { fill: #fff; stroke: none; opacity: 1; }
 .ldisc__glow { fill: var(--accent); opacity: .2; }
-.ldisc__label { fill: var(--accent); font: 16px var(--sans); }
+.ldisc__label { fill: var(--accent); font: 16px var(--sans); font-size-adjust: .43; }
 .ldisc__pt.is-dim { opacity: .15; }
 .ldisc__pt:hover circle:last-of-type { opacity: 1; stroke: var(--accent); }
 .ldisc__pole { fill: var(--ink); }

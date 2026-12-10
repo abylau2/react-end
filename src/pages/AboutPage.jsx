@@ -50,7 +50,7 @@ export default function AboutPage() {
       <section className="container about-colophon">
         <div>
           <h2 className="sc">Colophon</h2>
-          <p>Headings are set in IM Fell, the types John Fell gathered for Oxford in the 1670s, revived for screens by Igino Marini; the text in EB Garamond. Charts are drawn from real star positions for the night they show. Engraved and signed by Centaurus, Almaty, 2026.</p>
+          <p>Headings are set in Cormorant Garamond, Christian Thalmann's display cut of the sixteenth-century Garamond types; the text in Instrument Sans. Charts are drawn from real star positions for the night they show. Engraved and signed by Centaurus, Almaty, 2026.</p>
         </div>
         <div>
           <h2 className="sc">Credits</h2>

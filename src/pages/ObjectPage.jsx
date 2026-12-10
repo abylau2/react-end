@@ -23,25 +23,102 @@ import './ObjectPage.css';
 
 const article = (w) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
 
-/** The facts about an object as two or three plain sentences instead of a spec table. */
+/** Who found it and what it is, in a sentence or two; the numbers live in the readings below. */
 function story(o) {
   const kind = (o.typeLabel || 'object').toLowerCase();
-  const parts = [`${article(kind)[0].toUpperCase()}${article(kind).slice(1)} ${kind} in ${o.constellation}, magnitude ${fmtMag(o.magnitude)}`];
-  const a = o.size?.[0];
-  if (a) {
-    const moons = a / 31;
-    parts[0] += moons >= 1.5 ? `, about ${Math.round(moons)} full Moons wide` : moons >= 0.6 ? ', about as wide as the full Moon' : `, ${fmtSize(o.size)} across`;
-  }
-  let out = parts[0] + '.';
-  const ly = o.distanceLy, year = new Date().getFullYear();
-  if (ly) {
-    if (ly < year) out += ` The light reaching you tonight left it ${Math.round(ly).toLocaleString('en')} years ago, around the year ${year - Math.round(ly)}.`;
-    else if (ly < 1e6) out += ` The light reaching you tonight left it about ${Math.round(ly / 1000).toLocaleString('en')} thousand years ago.`;
-    else out += ` The light reaching you tonight left it about ${(ly / 1e6).toFixed(ly < 1e7 ? 1 : 0)} million years ago.`;
-  }
-  if (o.discoveredBy) out += ` ${o.discoveredBy} found it${o.discoveryYear ? ` in ${o.discoveryYear}` : ''}.`;
-  if (o.ngc) out += ` Also listed as ${o.ngc}.`;
+  const a = article(kind);
+  let out = `${a[0].toUpperCase()}${a.slice(1)} ${kind} in ${o.constellation}.`;
+  if (o.discoveredBy) out += ` ${o.discoveredBy} found it${o.discoveryYear ? ` in ${o.discoveryYear}` : ''}${o.discoveredBy.includes('Messier') ? '' : ', and Messier added it to his list'}.`;
+  if (o.ngc) out += ` In modern catalogues it is ${o.ngc}.`;
   return out;
+}
+
+function magVerdict(m) {
+  if (m == null) return '';
+  if (m <= 5) return 'Visible to the naked eye from a dark site.';
+  if (m <= 7.5) return 'Easy in binoculars, faint to the naked eye.';
+  if (m <= 9.5) return 'Binoculars from a dark site; a small telescope shows it well.';
+  return 'Needs a telescope and a dark sky.';
+}
+
+/** Magnitude on a 0 to 12 scale, with the reach of the eye, binoculars and a small telescope. */
+function MagScale({ mag }) {
+  const x = (m) => 8 + (Math.min(12, Math.max(0, m)) / 12) * 284;
+  return (
+    <svg className="rd__svg" viewBox="0 0 300 54" aria-hidden="true">
+      <rect x={x(0)} y="20" width={x(6) - x(0)} height="6" className="rd__zone rd__zone--a" />
+      <rect x={x(6)} y="20" width={x(9.5) - x(6)} height="6" className="rd__zone rd__zone--b" />
+      <rect x={x(9.5)} y="20" width={x(12) - x(9.5)} height="6" className="rd__zone rd__zone--c" />
+      {[0, 3, 6, 9, 12].map((m) => <g key={m}><line x1={x(m)} x2={x(m)} y1="28" y2="33" className="rd__tick" /><text x={x(m)} y="47" className="rd__lab">{m}</text></g>)}
+      <g className="rd__mark" style={{ transform: `translateX(${x(mag)}px)` }}><path d="M0 18 L-5 9 L5 9 Z" /><line x1="0" x2="0" y1="18" y2="28" /></g>
+    </svg>
+  );
+}
+
+/** The object's outline beside the full Moon, at the same scale. */
+function SizeVsMoon({ size }) {
+  const [a, b = a] = size;
+  const k = 46 / Math.max(31, a);
+  return (
+    <svg className="rd__svg rd__svg--size" viewBox="0 0 200 104" aria-hidden="true">
+      <circle cx="56" cy="52" r={15.5 * k} className="rd__moon" />
+      <text x="56" y="102" className="rd__lab">Full Moon</text>
+      <ellipse cx="148" cy="52" rx={(a / 2) * k} ry={(b / 2) * k} className="rd__obj" transform="rotate(-24 148 52)" />
+      <text x="148" y="102" className="rd__lab">This object</text>
+    </svg>
+  );
+}
+
+/** Distance on a logarithmic line from the nearest clusters to the far galaxies. */
+function DistanceLine({ ly }) {
+  const lo = 2, hi = 8;
+  const x = (v) => 8 + ((Math.log10(v) - lo) / (hi - lo)) * 284;
+  const marks = [[1e2, '100'], [1e4, '10 thousand'], [1e6, '1 million'], [1e8, '100 million']];
+  return (
+    <svg className="rd__svg" viewBox="0 0 300 54" aria-hidden="true">
+      <line x1="8" x2="292" y1="23" y2="23" className="rd__base" />
+      <line x1="8" x2={x(1e5)} y1="23" y2="23" className="rd__mw" />
+      {marks.map(([v, l], i) => <g key={v}><line x1={x(v)} x2={x(v)} y1="28" y2="33" className="rd__tick" /><text x={x(v)} y="47" className="rd__lab" textAnchor={i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle'}>{l}</text></g>)}
+      <g className="rd__mark" style={{ transform: `translateX(${x(Math.min(1e8, Math.max(100, ly)))}px)` }}><path d="M0 18 L-5 9 L5 9 Z" /><line x1="0" x2="0" y1="18" y2="28" /></g>
+    </svg>
+  );
+}
+
+function lightAgo(ly) {
+  const year = new Date().getFullYear();
+  if (ly < year) return `Its light set out around the year ${year - Math.round(ly)}.`;
+  if (ly < 1e6) return `Its light set out about ${Math.round(ly / 1000).toLocaleString('en')} thousand years ago.`;
+  return `Its light set out about ${(ly / 1e6).toFixed(ly < 1e7 ? 1 : 0)} million years ago.`;
+}
+
+function sizeVerdict(a) {
+  const r = a / 31;
+  if (r >= 1.5) return `About ${Math.round(r)} full Moons across.`;
+  if (r >= 0.6) return 'About as wide as the full Moon.';
+  if (r >= 0.2) return `About a ${r >= 0.4 ? 'half' : r >= 0.28 ? 'third' : 'quarter'} of the full Moon.`;
+  return 'A small speck: use high magnification.';
+}
+
+/** Graduated eyepiece ring around the photograph; the outer scale turns slowly. */
+function Reticle({ label }) {
+  const ticks = [];
+  for (let i = 0; i < 360; i += 5) {
+    const long = i % 30 === 0;
+    const r1 = 236, r2 = long ? 222 : 230, t = (i * Math.PI) / 180;
+    ticks.push(<line key={i} x1={260 + r1 * Math.sin(t)} y1={260 - r1 * Math.cos(t)} x2={260 + r2 * Math.sin(t)} y2={260 - r2 * Math.cos(t)} className={long ? 'is-long' : ''} />);
+  }
+  return (
+    <svg className="eye__ring" viewBox="0 0 520 520" aria-hidden="true">
+      <defs><path id="eye-arc" d="M260 260 m-248 0 a248 248 0 1 1 496 0 a248 248 0 1 1 -496 0" /></defs>
+      <circle cx="260" cy="260" r="214" className="eye__rim" />
+      <g className="eye__turn">
+        <circle cx="260" cy="260" r="236" className="eye__scale" />
+        {ticks}
+        <text className="eye__arc"><textPath href="#eye-arc" startOffset="2%">{label}</textPath></text>
+      </g>
+      {[0, 90, 180, 270].map((d) => <line key={d} x1="260" y1="38" x2="260" y2="56" className="eye__cross" transform={`rotate(${d} 260 260)`} />)}
+    </svg>
+  );
 }
 
 function AddToSession({ object }) {
@@ -129,9 +206,10 @@ export default function ObjectPage() {
       <div role="status" aria-label="Loading object">
         <div className="container obj-crumbs"><Link className="link" to="/catalog">Catalogue</Link></div>
         <section className="ohero">
-          {preview?.image ? <img className="ohero__img" src={preview.image} alt="" /> : <div className="ohero__img skeleton" />}
-          <div className="ohero__shade" />
-          {preview && <div className="ohero__text container"><h1 className="ohero__num mnum">{preview.id.replace(/^M(\d)/, 'M $1')}</h1>{preview.name && preview.name !== preview.id && <p className="ohero__name">{preview.name}</p>}</div>}
+          <div className="container ohero__grid">
+            <div className="ohero__text">{preview && <><h1 className="ohero__num mnum">{preview.id.replace(/^M(\d)/, 'M $1')}</h1>{preview.name && preview.name !== preview.id && <p className="ohero__name">{preview.name}</p>}</>}</div>
+            <figure className="eye"><div className="eye__field">{preview?.image ? <img className="ohero__img eye__img" src={preview.image} alt="" /> : <div className="ohero__img eye__img skeleton" />}<Reticle label="" /></div></figure>
+          </div>
         </section>
         <div className="container"><div className="skeleton" style={{ height: 160, marginTop: 48 }} /></div>
       </div>
@@ -149,9 +227,6 @@ export default function ObjectPage() {
   const facts = [
     ['Kind', obj.typeLabel],
     ['Constellation', obj.constellation],
-    ['Magnitude', fmtMag(obj.magnitude)],
-    obj.size && ['Size on the sky', fmtSize(obj.size)],
-    obj.distanceLy && ['Distance', `${Math.round(obj.distanceLy).toLocaleString('en')} light-years`],
     obj.discoveredBy && ['First seen', `${obj.discoveredBy}${obj.discoveryYear ? `, ${obj.discoveryYear}` : ''}`],
     obj.ngc && ['Other name', obj.ngc],
     ['Position', `${fmtRa(obj.ra)}, ${fmtDec(obj.dec)}`]
@@ -170,40 +245,68 @@ export default function ObjectPage() {
       </div>
 
       <section className="ohero">
-        {obj.image
-          ? <><img className="ohero__img ohero__kb" src={obj.image} alt={`Photograph of ${obj.name || obj.id}`} /><img className="ohero__bloom" src={obj.image} alt="" aria-hidden="true" /></>
-          : <div className="ohero__img ohero__none"><AtlasSymbol type={obj.type} size={120} /></div>}
-        <div className="ohero__shade" />
-        <span className="ohero__tw" style={{ left: '58%', top: '22%' }} /><span className="ohero__tw" style={{ left: '74%', top: '64%', animationDelay: '-1.2s' }} /><span className="ohero__tw" style={{ left: '86%', top: '30%', animationDelay: '-2.4s' }} /><span className="ohero__tw" style={{ left: '66%', top: '80%', animationDelay: '-.6s' }} />
-        <div className="ohero__frame" aria-hidden="true" />
-        <span className="ohero__coord num">Right ascension {fmtRa(obj.ra)}, declination {fmtDec(obj.dec)}</span>
-        {obj.imageCredit && <span className="ohero__credit">Photograph by {obj.imageCredit}</span>}
-        <div className="ohero__text container">
-          <div className="ohero__kicker"><span className="sc">Plate {roman(obj.number)}</span><span className="muted"><AtlasSymbol type={obj.type} size={15} filled={seen} /> {obj.typeLabel} in {obj.constellation}</span></div>
-          <h1 className="ohero__num mnum">{spacedId}</h1>
-          {obj.name && obj.name !== obj.id && <p className="ohero__name">{obj.name}</p>}
+        <div className="container ohero__grid">
+          <div className="ohero__text">
+            <div className="ohero__kicker"><span className="sc">Plate {roman(obj.number)}</span><span className="muted"><AtlasSymbol type={obj.type} size={15} filled={seen} /> {obj.typeLabel} in {obj.constellation}</span></div>
+            <h1 className="ohero__num mnum">{spacedId}</h1>
+            {obj.name && obj.name !== obj.id && <p className="ohero__name">{obj.name}</p>}
+            <p className="obj-story">{story(obj)}</p>
+          </div>
+          <figure className="eye">
+            <div className="eye__field">
+              {obj.image
+                ? <img className="ohero__img eye__img" src={obj.image} alt={`Photograph of ${obj.name || obj.id}`} />
+                : <div className="ohero__img eye__img ohero__none"><AtlasSymbol type={obj.type} size={120} /></div>}
+              <Reticle label={`Right ascension ${fmtRa(obj.ra)}      Declination ${fmtDec(obj.dec)}      ${obj.ngc || ''}`} />
+            </div>
+            {obj.imageCredit && <figcaption className="eye__cap">Photograph by {obj.imageCredit}</figcaption>}
+          </figure>
         </div>
       </section>
 
       <div className="container">
+        <section className="obj-readings" aria-label="Measurements">
+          <div className="rd">
+            <h2 className="rd__title">Brightness</h2>
+            <p className="rd__val num">{fmtMag(obj.magnitude)}<small>magnitude</small></p>
+            <MagScale mag={obj.magnitude} />
+            <div className="rd__key"><span><i className="rd__zone--a" />Eye</span><span><i className="rd__zone--b" />Binoculars</span><span><i className="rd__zone--c" />Telescope</span></div>
+            <p className="rd__note">{magVerdict(obj.magnitude)}</p>
+          </div>
+          {obj.size?.[0] > 0 && (
+            <div className="rd">
+              <h2 className="rd__title">Size on the sky</h2>
+              <p className="rd__val num">{fmtSize(obj.size)}</p>
+              <SizeVsMoon size={obj.size} />
+              <p className="rd__note">{sizeVerdict(obj.size[0])}</p>
+            </div>
+          )}
+          {obj.distanceLy > 0 && (
+            <div className="rd">
+              <h2 className="rd__title">Distance</h2>
+              <p className="rd__val num">{Math.round(obj.distanceLy).toLocaleString('en')}<small>light-years</small></p>
+              <DistanceLine ly={obj.distanceLy} />
+              <div className="rd__key"><span><i className="rd__mwk" />Inside the Milky Way</span></div>
+              <p className="rd__note">{lightAgo(obj.distanceLy)}</p>
+            </div>
+          )}
+        </section>
+
         <section className="obj-body">
-          <div className="obj-body__main">
-            <p className="obj-story">{story(obj)}</p>
-            <div className="obj-actions">
-              <AddToSession object={obj} />
-              <div className="obj-actions__row">
-                {user && (
-                  <button type="button" className="obj-seen" aria-pressed={seen} onClick={toggleSeen}>
-                    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.3" />{seen && <path d="M4 12l5 5L21 1" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />}</svg>
-                    {seen ? 'In your logbook' : 'Mark as seen'}
-                  </button>
-                )}
-                <FavoriteButton object={obj} variant="button" />
-              </div>
+          <div className="obj-actions">
+            <AddToSession object={obj} />
+            <div className="obj-actions__row">
+              {user && (
+                <button type="button" className="obj-seen" aria-pressed={seen} onClick={toggleSeen}>
+                  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.3" />{seen && <path d="M4 12l5 5L21 1" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />}</svg>
+                  {seen ? 'In your logbook' : 'Mark as seen'}
+                </button>
+              )}
+              <FavoriteButton object={obj} variant="button" />
             </div>
           </div>
           <dl className="obj-facts">
-            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><span aria-hidden="true" /><dd className="num">{v}</dd></div>)}
+            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}
           </dl>
         </section>
 

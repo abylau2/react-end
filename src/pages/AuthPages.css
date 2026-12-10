@@ -1,14 +1,15 @@
-.auth { position: relative; min-height: 100vh; display: flex; background: var(--bg); }
+.auth { position: relative; min-height: 100vh; display: flex; background: transparent; }
+.auth__sky { background: var(--bg); }
 .auth__sky { position: relative; flex: 0 0 57%; overflow: hidden; border-right: 1px solid var(--line-strong); }
 .auth__plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 70%; }
-.auth__gx { position: absolute; aspect-ratio: 1; height: auto; border-radius: 50%; opacity: .88; -webkit-mask-image: radial-gradient(circle, #000 36%, transparent 70%); mask-image: radial-gradient(circle, #000 36%, transparent 70%); animation: plate-spin 240s linear infinite; will-change: transform; }
+.auth__gx { position: absolute; aspect-ratio: 1; height: auto; border-radius: 50%; opacity: .88; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle, #000 36%, transparent 70%); mask-image: radial-gradient(circle, #000 36%, transparent 70%); animation: plate-spin 240s linear infinite; will-change: transform; }
 .auth__gx--a { right: -6%; top: -5%; width: 42%; }
 .auth__gx--b { left: 5%; top: 14%; width: 20%; animation-direction: reverse; animation-duration: 180s; }
 @keyframes plate-spin { to { transform: rotate(360deg); } }
-.auth__obj { position: absolute; aspect-ratio: 1; height: auto; border-radius: 50%; opacity: .85; pointer-events: none; -webkit-mask-image: radial-gradient(circle, #000 34%, transparent 70%); mask-image: radial-gradient(circle, #000 34%, transparent 70%); will-change: transform; }
+.auth__obj { position: absolute; aspect-ratio: 1; height: auto; border-radius: 50%; opacity: .85; mix-blend-mode: screen; pointer-events: none; -webkit-mask-image: radial-gradient(circle, #000 34%, transparent 70%); mask-image: radial-gradient(circle, #000 22%, transparent 66%); will-change: transform; }
 .auth__obj.is-spin { animation: plate-spin 200s linear infinite; }
 .auth__obj.is-drift { animation: auth-drift 14s ease-in-out infinite alternate; }
-@keyframes auth-drift { from { transform: translate(0, 0) scale(1); opacity: .7; } to { transform: translate(6px, -10px) scale(1.06); opacity: .95; } }
+@keyframes auth-drift { from { opacity: .6; } to { opacity: .9; } }
 .auth__tw { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, rgba(200, 210, 255, .5) 28%, transparent 70%); animation: auth-tw 3.4s ease-in-out infinite; }
 @keyframes auth-tw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
 .auth__mt { position: absolute; left: 10%; top: 7%; width: 170px; height: 1.6px; background: linear-gradient(90deg, transparent, #e9ecff); opacity: 0; animation: auth-mt 7s ease-in infinite; }

@@ -15,9 +15,11 @@ export default function RootLayout() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Nav />
       <main id="main" tabIndex={-1}>
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <div className="route-in" key={pathname}>
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
       <Footer />
       <OfflineBanner />

@@ -1,4 +1,4 @@
-.wm { display: inline-flex; align-items: center; gap: 10px; font: 400 28px/1 var(--sc); letter-spacing: .02em; color: var(--ink); }
+.wm { display: inline-flex; align-items: center; gap: 10px; font: 600 30px/1 var(--display); letter-spacing: .06em; font-variant-caps: small-caps; color: var(--ink); }
 .wm__star { width: 22px; height: 22px; fill: var(--ink); transition: transform .7s var(--ease); }
 .wm__rays { stroke: var(--ink); stroke-width: .8; fill: none; }
 a:hover .wm__star, a:focus-visible .wm__star { transform: rotate(45deg); }

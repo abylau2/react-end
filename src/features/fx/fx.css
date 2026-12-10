@@ -3,7 +3,7 @@ html::before, html::after { content: ''; position: fixed; inset: 0; z-index: 999
 html.night::before { opacity: 1; backdrop-filter: grayscale(1) contrast(1.08); -webkit-backdrop-filter: grayscale(1) contrast(1.08); }
 html::after { background: radial-gradient(120% 100% at 50% 30%, #ff3b1f, #d41606 60%, #6e0901); mix-blend-mode: multiply; }
 html.night::after { opacity: 1; }
-.nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 400 16px var(--sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 400 16px var(--sans); font-size-adjust: .43; cursor: pointer; transition: border-color .2s, color .2s; }
 .nv-toggle__eye { display: none; }
 .nv-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
 .nv-toggle__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b1f; box-shadow: 0 0 0 0 rgba(255, 59, 31, 0); transition: box-shadow .4s; }
@@ -26,8 +26,12 @@ html.night::after { opacity: 1; }
 ::view-transition-new(root) { animation: .4s .15s ease both vt-in; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
+/* every route change: the new page settles in from slightly below, out of a soft blur */
+.route-in { animation: route-in .55s var(--ease) backwards; }
+@keyframes route-in { from { opacity: 0; transform: translateY(14px); filter: blur(5px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .route-in { animation: none; }
 }
