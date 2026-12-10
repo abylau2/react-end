@@ -14,8 +14,12 @@ React end-term project.
 - **Custom business feature (third resource, session targets):** "Add to session" computes the object's visibility for that session's night: peak time, peak altitude, the window above 30°, a low-altitude flag and a moonlight flag. It saves a target, re-orders the night by peak time and updates the session totals. Changing a session's date recalculates every target. "Mark observed" writes the observing log.
 - **Authentication:** Firebase Authentication. Signup has email validation, password confirmation and the rules 8+ characters, a number and a special character. Login, logout, persistent session, protected routes that redirect to Login and come back afterwards, loading and error states, and the user's name in the navigation.
 - **Personal data:** favorites, sessions and the observing log are stored per user in Firestore. Guests keep favorites on the device, and they move into the account on login. `firestore.rules` stop users from reading other users' data.
-- **Dashboard:** an all-sky chart of the Messier list with your trail, 4 calculated statistics, breakdowns by month and by type, interactive filtering by month, type highlighting with a link to the catalog, and click-through to objects.
+- **Dashboard (Logbook):** a planisphere of the whole Messier list with your trail in the order found, 4 calculated statistics (plates seen, nights out, sessions planned, planned viewing), breakdowns by kind and by month, interactive filtering by month, kind highlighting with a link to the catalogue, and click-through to objects.
 - **PWA:** manifest and icons, a Workbox service worker, a precached app shell, network-first caching for catalog lists, stale-while-revalidate for details, cache-first for images and fonts. Also an offline page, an online/offline indicator, an install prompt and a "new version" prompt (cache invalidation).
+
+## Design
+
+The interface is a printed star atlas in deep space, after Messier's own catalogue of 1781. Headings are set in IM Fell, the text in EB Garamond. The home page is tonight's southern sky drawn as an engraved plate, with real photographs laid on it, twinkling stars and meteors; named stars open a card, red marks show their object under a glass. Catalogue plates focus like an eyepiece on hover and open into the object page like a camera iris (View Transitions API). Animation uses CSS transforms or one requestAnimationFrame loop that writes transforms directly, stops off screen and in hidden tabs, and respects `prefers-reduced-motion`.
 
 ## Tech stack
 
@@ -123,8 +127,9 @@ shared/astro.js         Astronomy maths shared by API and client
 src/
   pages/                One file per page (lazy-loaded), sessions/ holds the nested routes
   layouts/              RootLayout, AuthLayout, ProtectedRoute
-  components/           Reusable UI: Eyepiece, Field, ObjectCard, Pagination, States, charts…
-  features/sky/         Canvas animations (hero sky, simulations, sign-in sky, dashboard chart)
+  components/           Reusable UI: ObjectCard (catalogue plate), NightPaths (objects crossing the night), Field, Pagination, States…
+  features/atlas/       The engraved plate of tonight's sky (positions, star facts, live layer) and the Centaurus plate
+  features/sky/ fx/     Sign-in sky, 404 black hole, night vision mode
   context/              AuthContext, UserDataContext (favorites + log), ToastContext
   hooks/                useDebounce, useFetch, useCatalogQuery, useSessions, useSessionPlan, useOnlineStatus…
   services/             API client, Firebase, auth and data adapters, planner (business logic), storage
