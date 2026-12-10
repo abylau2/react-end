@@ -1,14 +1,13 @@
 /* The engraved plate: a double neatline with graduated edges, like a printed star atlas */
-.plate { position: relative; padding: 10px; border: 1px solid var(--ink); box-shadow: 0 0 80px 10px rgba(90, 80, 200, .14); }
+.plate { position: relative; padding: 10px; border: 1px solid var(--ink); box-shadow: 0 0 60px 6px rgba(90, 80, 200, .07); }
 .plate__ticks { position: absolute; left: 10px; right: 10px; height: 5px; opacity: .65; background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 13px); }
 .plate__ticks--top { top: 0; } .plate__ticks--bottom { bottom: 0; }
-.plate__sky { position: relative; width: 100%; outline: 1.5px solid var(--ink); background: rgba(3, 4, 10, .6); }
+.plate__sky { position: relative; width: 100%; outline: 1.5px solid var(--ink); background: var(--bg); }
 .plate__art { position: relative; width: 100%; overflow: hidden; container-type: inline-size; }
 .plate__chart { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 .plate__neb { position: absolute; inset: 0; pointer-events: none; background:
-  radial-gradient(20% 28% at 52% 74%, rgba(150, 90, 200, .2), transparent 70%),
-  radial-gradient(32% 42% at 88% 22%, rgba(70, 110, 220, .15), transparent 70%),
-  radial-gradient(23% 37% at 12% 30%, rgba(120, 80, 200, .11), transparent 70%); }
+  radial-gradient(20% 28% at 52% 74%, rgba(150, 90, 200, .1), transparent 70%),
+  radial-gradient(32% 42% at 88% 22%, rgba(70, 110, 220, .07), transparent 70%); }
 .plate__live { position: absolute; inset: 0; pointer-events: none; }
 .plate__photo { position: absolute; aspect-ratio: 1; height: auto; border-radius: 50%; opacity: .88;
   -webkit-mask-image: radial-gradient(circle, #000 36%, transparent 70%); mask-image: radial-gradient(circle, #000 36%, transparent 70%); }
