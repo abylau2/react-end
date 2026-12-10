@@ -1,10 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 
 /** Error message with a retry button. Shows the offline version when the network is down. */
 export function ErrorState({ error, onRetry, title }) {
   const online = useOnlineStatus();
+  const location = useLocation();
   const offline = !online || error?.offline;
+  // Required data is unreachable without a connection: hand over to the dedicated offline page,
+  // which sends the reader back here once the connection returns.
+  if (offline) return <Navigate to="/offline" replace state={{ from: location.pathname + location.search }} />;
   return (
     <div className="state" role="alert">
       <h2 className="state__title">{offline ? "You're offline" : title || "That didn't load"}</h2>

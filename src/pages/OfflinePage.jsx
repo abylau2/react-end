@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { useUserData } from '../context/UserDataContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -8,6 +9,10 @@ export default function OfflinePage() {
   useDocumentTitle('Offline');
   const online = useOnlineStatus();
   const { favorites, observations } = useUserData();
+  const from = useLocation().state?.from;
+  const navigate = useNavigate();
+  // reconnected: return to the page that could not load
+  useEffect(() => { if (online && from) navigate(from, { replace: true }); }, [online, from, navigate]);
   return (
     <div className="container page">
       <h1 className="page-title">{online ? "You're back online" : "You're offline"}</h1>
@@ -17,7 +22,7 @@ export default function OfflinePage() {
         <div><dt>Objects in your log</dt><dd>{observations.length}</dd></div>
       </dl>
       <div className="state__actions" style={{ marginTop: 32 }}>
-        <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>Try again</button>
+        <button type="button" className="btn btn--primary" onClick={() => (from ? navigate(from, { replace: true }) : window.location.reload())}>Try again</button>
         <Link className="link" to="/sessions">Open saved sessions</Link>
       </div>
     </div>
