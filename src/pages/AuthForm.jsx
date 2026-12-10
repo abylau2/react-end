@@ -55,7 +55,7 @@ export default function AuthForm({ mode }) {
       {location.state?.reason === 'protected' && !signup && (
         <p className="notice" role="status">That page belongs to your account. Log in and you'll go straight back to it.</p>
       )}
-      <h1 className="auth-card__title">{signup ? 'Start a free logbook' : 'Welcome back'}</h1>
+      <h1 className="auth-card__title">{signup ? 'Start a logbook' : 'Open your logbook'}</h1>
       <form onSubmit={submit} noValidate className="auth-form">
         {signup && <Field label="Name" value={form.displayName} onChange={set('displayName')} error={errors.displayName} autoComplete="name" />}
         <Field label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />

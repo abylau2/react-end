@@ -9,9 +9,9 @@ import './Nav.css';
 
 const LINKS = [
   { to: '/', label: 'Tonight', end: true },
-  { to: '/catalog', label: 'Catalog' },
+  { to: '/catalog', label: 'Catalogue' },
   { to: '/sessions', label: 'Sessions' },
-  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/dashboard', label: 'Logbook' },
   { to: '/about', label: 'About' }
 ];
 

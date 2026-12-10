@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
-import ObjectScope from '../components/ObjectScope.jsx';
-import NightStrip from '../components/NightStrip.jsx';
+import NightPaths from '../components/NightPaths.jsx';
+import { roman } from '../components/ObjectCard.jsx';
 import AtlasSymbol from '../components/AtlasSymbol.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import Spinner from '../components/Spinner.jsx';
@@ -126,17 +126,14 @@ export default function ObjectPage() {
   if (error && !obj) return <div className="container page"><ErrorState error={error} onRetry={reload} /></div>;
   if (loading || !obj) {
     return (
-      <div className="container page" role="status" aria-label="Loading object">
-        <Link className="link" to="/catalog">Back to catalog</Link>
-        <div className="obj-hero">
-          {preview
-            ? <ObjectScope object={preview} alt="" />
-            : <div className="skeleton" style={{ aspectRatio: '1', borderRadius: '50%', flex: '1 1 420px', maxWidth: 560 }} />}
-          <div className="obj-hero__body">
-            {preview && <div><p className="muted">{preview.id}</p><h1 className="obj-hero__title">{preview.name || preview.id}</h1></div>}
-            <div className="skeleton" style={{ height: preview ? 120 : 72, width: '80%' }} /><div className="skeleton" style={{ height: 220 }} />
-          </div>
-        </div>
+      <div role="status" aria-label="Loading object">
+        <div className="container obj-crumbs"><Link className="link" to="/catalog">Catalogue</Link></div>
+        <section className="ohero">
+          {preview?.image ? <img className="ohero__img" src={preview.image} alt="" /> : <div className="ohero__img skeleton" />}
+          <div className="ohero__shade" />
+          {preview && <div className="ohero__text container"><h1 className="ohero__num mnum">{preview.id.replace(/^M(\d)/, 'M $1')}</h1>{preview.name && preview.name !== preview.id && <p className="ohero__name">{preview.name}</p>}</div>}
+        </section>
+        <div className="container"><div className="skeleton" style={{ height: 160, marginTop: 48 }} /></div>
       </div>
     );
   }
@@ -149,36 +146,76 @@ export default function ObjectPage() {
     } catch (e) { notify(e.message, { kind: 'error' }); }
   };
 
+  const facts = [
+    ['Kind', obj.typeLabel],
+    ['Constellation', obj.constellation],
+    ['Magnitude', fmtMag(obj.magnitude)],
+    obj.size && ['Size on the sky', fmtSize(obj.size)],
+    obj.distanceLy && ['Distance', `${Math.round(obj.distanceLy).toLocaleString('en')} light-years`],
+    obj.discoveredBy && ['First seen', `${obj.discoveredBy}${obj.discoveryYear ? `, ${obj.discoveryYear}` : ''}`],
+    obj.ngc && ['Other name', obj.ngc],
+    ['Position', `${fmtRa(obj.ra)}, ${fmtDec(obj.dec)}`]
+  ].filter(Boolean);
+  const spacedId = obj.id.replace(/^M(\d)/, 'M $1');
+
   return (
-    <div className="container page">
-      <Link className="link" to="/catalog" viewTransition state={{ fly: true }}>Back to catalog</Link>
-      <div className="obj-hero">
-        <ObjectScope key={obj.id} object={obj} ra={fmtRa(obj.ra)} dec={fmtDec(obj.dec)} credit={obj.imageCredit} alt={`Photograph of ${obj.name || obj.id}`} />
-        <div className="obj-hero__body">
-          <div>
-            <p className="obj-num mnum" aria-hidden="true">{obj.id}</p>
-            <h1 className="obj-hero__title">{obj.name || `${obj.id} in ${obj.constellation}`}</h1>
-          </div>
-          <p className="obj-story"><AtlasSymbol type={obj.type} size={16} />{story(obj)}</p>
-          <section className="nstrip-wrap" aria-label="Tonight">
-            <div className="nstrip__head">
-              <h2>Tonight over {SITE.name}</h2>
-              <span className="muted num" style={{ fontSize: 14 }}>
-                {vis.visible ? `Above 30° from ${fmtTime(vis.aboveFrom)} to ${fmtTime(vis.aboveTo)}` : vis.peakAlt > 0 ? `Only reaches ${vis.peakAlt}°, low for a good view` : 'Below the horizon all night'}
-              </span>
-            </div>
-            <NightStrip object={obj} vis={vis} night={night} />
-          </section>
-          <div className="obj-actions">
-            <AddToSession object={obj} />
-            <div className="obj-actions__row">
-              {user
-                ? <button type="button" className="link" aria-pressed={seen} onClick={toggleSeen}>{seen ? 'In your log. Remove' : 'Mark as seen'}</button>
-                : null}
-              <FavoriteButton object={obj} variant="button" />
-            </div>
-          </div>
+    <div className="obj-page">
+      <div className="container obj-crumbs">
+        <Link className="link" to="/catalog" viewTransition state={{ fly: true }}>Catalogue</Link>
+        <span className="muted">Plate {roman(obj.number)} of CX</span>
+        <span className="obj-crumbs__nav">
+          {obj.number > 1 && <Link to={`/catalog/M${obj.number - 1}`}>Plate {roman(obj.number - 1)}, M {obj.number - 1}</Link>}
+          {obj.number < 110 && <Link to={`/catalog/M${obj.number + 1}`}>Plate {roman(obj.number + 1)}, M {obj.number + 1}</Link>}
+        </span>
+      </div>
+
+      <section className="ohero">
+        {obj.image
+          ? <><img className="ohero__img ohero__kb" src={obj.image} alt={`Photograph of ${obj.name || obj.id}`} /><img className="ohero__bloom" src={obj.image} alt="" aria-hidden="true" /></>
+          : <div className="ohero__img ohero__none"><AtlasSymbol type={obj.type} size={120} /></div>}
+        <div className="ohero__shade" />
+        <span className="ohero__tw" style={{ left: '58%', top: '22%' }} /><span className="ohero__tw" style={{ left: '74%', top: '64%', animationDelay: '-1.2s' }} /><span className="ohero__tw" style={{ left: '86%', top: '30%', animationDelay: '-2.4s' }} /><span className="ohero__tw" style={{ left: '66%', top: '80%', animationDelay: '-.6s' }} />
+        <div className="ohero__frame" aria-hidden="true" />
+        <span className="ohero__coord num">Right ascension {fmtRa(obj.ra)}, declination {fmtDec(obj.dec)}</span>
+        {obj.imageCredit && <span className="ohero__credit">Photograph by {obj.imageCredit}</span>}
+        <div className="ohero__text container">
+          <div className="ohero__kicker"><span className="sc">Plate {roman(obj.number)}</span><span className="muted"><AtlasSymbol type={obj.type} size={15} filled={seen} /> {obj.typeLabel} in {obj.constellation}</span></div>
+          <h1 className="ohero__num mnum">{spacedId}</h1>
+          {obj.name && obj.name !== obj.id && <p className="ohero__name">{obj.name}</p>}
         </div>
+      </section>
+
+      <div className="container">
+        <section className="obj-body">
+          <div className="obj-body__main">
+            <p className="obj-story">{story(obj)}</p>
+            <div className="obj-actions">
+              <AddToSession object={obj} />
+              <div className="obj-actions__row">
+                {user && (
+                  <button type="button" className="obj-seen" aria-pressed={seen} onClick={toggleSeen}>
+                    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.3" />{seen && <path d="M4 12l5 5L21 1" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />}</svg>
+                    {seen ? 'In your logbook' : 'Mark as seen'}
+                  </button>
+                )}
+                <FavoriteButton object={obj} variant="button" />
+              </div>
+            </div>
+          </div>
+          <dl className="obj-facts">
+            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><span aria-hidden="true" /><dd className="num">{v}</dd></div>)}
+          </dl>
+        </section>
+
+        <section className="obj-tonight" aria-label="Tonight">
+          <div className="obj-tonight__head">
+            <h2 className="section-title">Tonight over {SITE.name}</h2>
+            <span className="muted">{vis.visible ? 'Its path across the southern sky, from the ridge to the hills' : vis.peakAlt > 0 ? `It only reaches ${vis.peakAlt}° tonight, low for a good view` : 'It stays below the horizon all night'}</span>
+          </div>
+          {vis.peakAlt > 0
+            ? <NightPaths variant="single" items={[{ id: obj.id, name: obj.name, image: obj.image, ra: obj.ra, dec: obj.dec }]} night={night} label={`${obj.id} crossing tonight's sky: highest ${vis.peakAlt}° at ${fmtTime(vis.peakTime)}`} />
+            : <p className="lede">Best seen in {obj.season || 'another season'}. Come back then, or pick something that is up tonight.</p>}
+        </section>
       </div>
     </div>
   );

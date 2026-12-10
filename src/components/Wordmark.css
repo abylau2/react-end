@@ -1,10 +1,5 @@
-/* Wordmark: the star over the i is the logo */
-.wm { display: inline-flex; align-items: baseline; font: 400 27px/1 var(--display); letter-spacing: .005em; color: var(--ink); }
-.wm__i { position: relative; display: inline-block; }
-.wm__star { position: absolute; left: 50%; bottom: .66em; width: .5em; height: .5em; transform: translate(-50%, 0); fill: #f2f4ff; filter: drop-shadow(0 0 3px rgba(198, 206, 250, .95)) drop-shadow(0 0 9px rgba(165, 177, 242, .7)); transition: transform .7s var(--ease); animation: wm-twinkle 5s ease-in-out infinite; }
-.wm__meridian { position: absolute; left: 50%; bottom: .62em; width: 1px; height: .36em; margin-left: -.5px; background: linear-gradient(to top, transparent, rgba(198, 206, 250, .75)); transform: scaleY(0); transform-origin: bottom; transition: transform .7s var(--ease); }
-@keyframes wm-twinkle { 0%, 100% { opacity: 1; scale: 1; } 46% { opacity: 1; scale: 1; } 50% { opacity: .7; scale: .82; } 54% { opacity: 1; scale: 1.08; } 58% { scale: 1; } }
-a:hover .wm__star, a:focus-visible .wm__star { transform: translate(-50%, -.32em) rotate(45deg); }
-a:hover .wm__meridian, a:focus-visible .wm__meridian { transform: scaleY(1); }
-html.night .wm__star { fill: #fff; }
-@media (prefers-reduced-motion: reduce) { .wm__star { animation: none; transition: none; } .wm__meridian { transition: none; } }
+.wm { display: inline-flex; align-items: center; gap: 10px; font: 400 28px/1 var(--sc); letter-spacing: .02em; color: var(--ink); }
+.wm__star { width: 22px; height: 22px; fill: var(--ink); transition: transform .7s var(--ease); }
+.wm__rays { stroke: var(--ink); stroke-width: .8; fill: none; }
+a:hover .wm__star, a:focus-visible .wm__star { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .wm__star { transition: none; } }

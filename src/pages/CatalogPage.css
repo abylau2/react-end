@@ -69,20 +69,31 @@
 .cat-table tbody tr:hover td, .cat-table tbody tr:hover th { background: rgba(165, 177, 242, .04); }
 .cat-table tr.is-seen .cat-table__num { color: var(--accent); }
 
-/* Filters as a quiet instrument panel: underlined fields, symbol tiles, a switch */
-.filters { position: sticky; top: 92px; align-self: flex-start; gap: 22px; padding-left: 18px; border-left: 1px solid var(--line-soft); }
-.filters .field__input { background: transparent; border: 0; border-bottom: 1px solid rgba(198, 206, 250, .28); border-radius: 0; padding-left: 0; padding-right: 0; transition: border-color .25s; }
-.filters .field__input:focus { box-shadow: none; border-bottom-color: var(--accent); outline: none; }
-.filters select.field__input { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 22px; }
-.filters .field__label, .filters legend { font-size: 13px; color: var(--ink-3); }
-.filters .atlas-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.filters .atlas-key__item { flex-direction: column; justify-content: center; gap: 8px; min-height: 74px; padding: 10px 4px; border: 1px solid var(--line-soft); border-radius: 8px; font-size: 12px; text-align: center; line-height: 1.2; background: transparent; transition: border-color .25s, background .25s, color .25s, transform .3s var(--ease); }
-.filters .atlas-key__item:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-.filters .atlas-key__item[aria-pressed='true'] { border-color: var(--accent); background: rgba(185, 167, 255, .12); color: var(--ink); }
-.filters__check { position: relative; padding-left: 52px; }
-.filters__check input { position: absolute; left: 0; top: 50%; width: 40px; height: 22px; margin: -11px 0 0; appearance: none; -webkit-appearance: none; border-radius: 11px; background: rgba(152, 162, 195, .22); cursor: pointer; transition: background .3s; }
-.filters__check input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
-.filters__check input:checked { background: var(--accent); }
-.filters__check input:checked::after { transform: translateX(18px); }
-.filters__check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 900px) { .filters { position: static; padding-left: 0; border-left: 0; } .filters .atlas-key { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Filters as the index of a printed atlas: kinds with dotted leaders, an almanac of months */
+.catalog-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 64px; padding: 24px 0 40px; margin-bottom: 36px; border-bottom: 1px solid var(--line-strong); }
+.catalog-head__main { flex: 999 1 560px; }
+.catalog-head__title { margin-top: 10px; font-style: italic; font-size: clamp(52px, 7vw, 96px); line-height: 1; }
+.catalog-head__note { flex: 1 1 220px; max-width: 300px; border-left: 1px solid var(--accent); padding-left: 20px; color: var(--accent); font-size: 19px; line-height: 1.4; }
+.filters { position: sticky; top: 24px; align-self: flex-start; gap: 30px; }
+.filters .field__label, .filters legend { font-size: 16px; color: var(--ink); }
+.filters .atlas-key { display: flex; flex-direction: column; gap: 0; }
+.filters .atlas-key__item { position: relative; min-height: 42px; gap: 12px; padding: 0 6px; font-size: 18px; color: var(--ink-2); }
+.atlas-key__dots { flex: 1; border-bottom: 1.5px dotted currentColor; opacity: .4; transform: translateY(-4px); }
+.filters .atlas-key__item[aria-pressed='true'] { color: var(--accent); }
+.filters .atlas-key__item[aria-pressed='true']::after { content: ''; position: absolute; inset: 3px -6px; border: 1.4px solid var(--accent); border-radius: 50%; transform: rotate(-1.5deg); }
+.season-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); border-left: 1px solid var(--line-strong); }
+.season-ruler__m { height: 42px; padding: 0; border: 0; border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); color: var(--ink-2); font: 400 16px var(--sans); }
+.season-ruler__m.is-on { background: var(--accent); color: var(--accent-ink); }
+.filters__hint { font-size: 15px; color: var(--ink-3); }
+.filters__check { gap: 12px; font-size: 18px; }
+.filters__check input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; border: 1.3px solid var(--ink); background: transparent; position: relative; cursor: pointer; flex: none; }
+.filters__check input:checked::after { content: ''; position: absolute; left: 3px; top: -6px; width: 8px; height: 15px; border: solid var(--accent); border-width: 0 2.2px 2.2px 0; transform: rotate(40deg); }
+.mag-scale::-webkit-slider-thumb { border-radius: 0; transform: rotate(45deg); width: 14px; height: 14px; margin-top: -6px; box-shadow: none; }
+.text-tab { font-size: 17px; }
+.text-tab[aria-pressed='true'] { color: var(--accent); font-weight: 400; }
+.results__bar { font-size: 19px; border-bottom-color: var(--line-strong); }
+.grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 52px 34px; }
+.cat-table { font-size: 17px; }
+.cat-table__num { font-size: 22px; }
+@media (max-width: 900px) { .filters { position: static; } }
+@media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 14px; } .pcard__num { font-size: 28px; } .pcard__top { font-size: 13px; padding-right: 40px; } .pcard__kind { display: none; } }

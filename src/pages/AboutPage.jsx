@@ -1,81 +1,67 @@
 import { Link } from 'react-router-dom';
-import NightDial from '../components/NightDial.jsx';
-import Reveal from '../components/Reveal.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import centaurus from '../features/atlas/centaurus.svg?raw';
 import './AboutPage.css';
 
-const STEPS = [
-  ['Your place on Earth', 'Zenith starts from your latitude and longitude. For Almaty that is 43.24° north, 76.89° east.'],
-  ['What is overhead right now', 'From the time it works out sidereal time, which says which slice of the sky is crossing the meridian.'],
-  ['Height, hour by hour', 'For each object it computes the altitude through the night, the time it peaks, and when it clears 30°.'],
-  ['Order and warnings', 'Your session is sorted by peak time. Objects that stay low, or sit in moonlight, are flagged.']
-];
-
-const Arc = () => (
-  <svg viewBox="0 0 300 200" className="about-fig" aria-hidden="true">
-    <circle cx="150" cy="100" r="86" className="about-fig__ring" />
-    <path className="about-fig__draw" pathLength="1" d="M30 160 C90 20 210 20 270 160" />
-    <line className="about-fig__now" x1="150" y1="10" x2="150" y2="190" />
-  </svg>
-);
-const Kinds = () => (
-  <svg viewBox="0 0 300 200" className="about-fig" aria-hidden="true">
-    <g className="about-fig__line"><ellipse cx="150" cy="100" rx="70" ry="28" transform="rotate(-20 150 100)" /><circle cx="70" cy="60" r="18" /><rect x="200" y="120" width="34" height="34" /></g>
-    <g className="about-fig__dot"><circle cx="70" cy="60" r="3" /><circle cx="217" cy="137" r="3" /></g>
-  </svg>
-);
-const Offline = () => (
-  <svg viewBox="0 0 300 200" className="about-fig" aria-hidden="true">
-    <rect x="60" y="40" width="180" height="120" rx="10" className="about-fig__ring" />
-    <path className="about-fig__draw" pathLength="1" d="M80 130 L120 90 L150 115 L200 70" />
-  </svg>
-);
-
-const FEATURES = [
-  [Arc, 'Tonight, not in general', 'Altitude and rising times are computed for your location and the current minute, so the list is what you can actually point a telescope at.'],
-  [Kinds, 'One symbol per kind', 'Galaxies, clusters and nebulae use the symbols of printed star atlases. Tick an object and its symbol fills in.'],
-  [Offline, 'Works with no signal', 'Install it once and the catalog, charts and your log open offline, which is where most observing happens.']
+const HISTORY = [
+  ['1758', 'm1', 'Charles Messier, hunting a comet, finds a fuzzy patch in Taurus that never moves. It becomes M 1.'],
+  ['1774', 'm42', 'He publishes his first list of 45 objects, so other comet hunters stop mistaking them for comets.'],
+  ['1781', 'm57', 'The final list of 103 objects appears in the Connaissance des Temps.'],
+  ['1921 to 1966', 'm13', 'Later astronomers add M 104 to M 110 from his notes and those of his colleague Méchain.']
 ];
 
 export default function AboutPage() {
   useDocumentTitle('About');
   return (
-    <div className="container page about">
-      <h1 className="page-title about__title">A sky chart that knows what time it is where you stand</h1>
-      <p className="lede">Zenith tells you which of the 110 Messier objects you can see tonight, when each one is at its best, and keeps a log of everything you find.</p>
-      <div className="about__features">
-        {FEATURES.map(([Fig, h, p], i) => (
-          <Reveal key={h} className={`about-feat ${i % 2 ? 'is-flip' : ''}`}>
-            <Fig />
-            <div><h2 className="section-title">{h}</h2><p className="muted">{p}</p></div>
-          </Reveal>
-        ))}
-      </div>
-      <section className="about__dial">
-        <h2 className="section-title">Try it: one object, one night</h2>
-        <p className="muted">Drag the time. When the line crosses 30°, the object is high enough to be worth a telescope.</p>
-        <NightDial />
+    <div className="about">
+      <section className="container about-hero">
+        <img className="about-hero__gx" src="/objects/m31.jpg" alt="" aria-hidden="true" />
+        <span className="about-hero__mt" aria-hidden="true" /><span className="about-hero__mt about-hero__mt--2" aria-hidden="true" />
+        <div className="about-hero__text">
+          <p className="eyebrow">Preface to the atlas</p>
+          <h1 className="about-hero__title"><em>A sky</em> chart that knows what time it is where you stand</h1>
+          <p className="lede">Zenith tells you which of the 110 Messier objects you can see tonight, when each one is at its best, and keeps a log of everything you find. It is laid out like the atlas Messier would have wanted on a cold night: a plate for every object, and the hour written beside it.</p>
+        </div>
       </section>
-      <section className="about__steps">
-        <h2 className="section-title">How tonight is worked out</h2>
+
+      <section className="container about-history">
+        <h2 className="section-title">How the list came to be</h2>
         <ol>
-          {STEPS.map(([h, p], i) => (
-            <Reveal as="li" key={h} style={{ '--i': i }}>
-              <span className="about__n">{i + 1}</span>
-              <span><b>{h}</b><span className="muted">{p}</span></span>
-            </Reveal>
+          {HISTORY.map(([year, img, text]) => (
+            <li key={year}>
+              <span className="about-history__head"><img src={`/objects/${img}.jpg`} alt="" loading="lazy" /><span className="about-history__year">{year}</span></span>
+              <span>{text}</span>
+            </li>
           ))}
         </ol>
       </section>
-      <section className="about__credits">
-        <h2 className="section-title">Credits</h2>
-        <dl>
-          <dt className="muted">Object images</dt><dd>Stellarium nebula textures; each photographer is credited on the object's page</dd>
-          <dt className="muted">Positions</dt><dd>Stellarium deep-sky catalog</dd>
-          <dt className="muted">Built with</dt><dd>React, React Router, Firebase, Vercel functions and a service worker</dd>
-        </dl>
+
+      <section className="container about-maker">
+        <div className="about-maker__plate"><div dangerouslySetInnerHTML={{ __html: centaurus }} /></div>
+        <div className="about-maker__text">
+          <p className="eyebrow about-maker__sig"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0-8L1.2-1.2 8 0 1.2 1.2 0 8-1.2 1.2-8 0-1.2-1.2Z" fill="currentColor" /></svg>Made by Centaurus</p>
+          <h2 className="about-maker__title">Signed with a constellation Almaty never fully sees</h2>
+          <p>Zenith is made by Abylai, who signs as Centaurus. Its brightest star, Alpha Centauri, is the nearest star system to the Sun, 4.37 light-years away. The light you would see from it tonight set out in 2022.</p>
+          <p>From Almaty it never rises. Everything below the red line on the plate stays under the horizon all year, and Omega Centauri, the richest star cluster in the sky, misses it by less than a degree. Only the centaur's head clears the ridge: Menkent climbs about 10° on spring nights.</p>
+          <p className="about-maker__close">So the maker's stars are the one plate this atlas can't show you tonight.</p>
+        </div>
       </section>
-      <div className="about__cta">
+
+      <section className="container about-colophon">
+        <div>
+          <h2 className="sc">Colophon</h2>
+          <p>Headings are set in IM Fell, the types John Fell gathered for Oxford in the 1670s, revived for screens by Igino Marini; the text in EB Garamond. Charts are drawn from real star positions for the night they show. Engraved and signed by Centaurus, Almaty, 2026.</p>
+        </div>
+        <div>
+          <h2 className="sc">Credits</h2>
+          <dl>
+            <dt>Object photographs</dt><dd>Stellarium nebula textures; each photographer is credited on the object's page</dd>
+            <dt>Positions</dt><dd>Stellarium deep-sky catalogue, J2000</dd>
+            <dt>Built with</dt><dd>React, React Router, Firebase, Vercel functions and a service worker</dd>
+          </dl>
+        </div>
+      </section>
+      <div className="container about-cta">
         <Link className="btn btn--primary" to="/">See tonight's sky</Link>
         <Link className="link" to="/signup">Create an account</Link>
       </div>

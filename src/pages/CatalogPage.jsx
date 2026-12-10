@@ -14,7 +14,7 @@ import { clearCatalogCache } from '../services/objectsApi.js';
 import './CatalogPage.css';
 
 // months on the season ruler; each belongs to the season the catalog files it under
-const MONTHS = [['J', 'winter'], ['F', 'winter'], ['M', 'spring'], ['A', 'spring'], ['M', 'spring'], ['J', 'summer'], ['J', 'summer'], ['A', 'summer'], ['S', 'autumn'], ['O', 'autumn'], ['N', 'autumn'], ['D', 'winter']];
+const MONTHS = [['Jan', 'winter'], ['Feb', 'winter'], ['Mar', 'spring'], ['Apr', 'spring'], ['May', 'spring'], ['Jun', 'summer'], ['Jul', 'summer'], ['Aug', 'summer'], ['Sep', 'autumn'], ['Oct', 'autumn'], ['Nov', 'autumn'], ['Dec', 'winter']];
 const SEASON_TEXT = { winter: 'December to February', spring: 'March to May', summer: 'June to August', autumn: 'September to November' };
 // sort tabs: each picks a field and the direction that makes sense for it
 const TABS = [['number', 'asc', 'Number'], ['size', 'desc', 'Size on the sky'], ['magnitude', 'asc', 'Brightest'], ['distance', 'asc', 'Nearest']];
@@ -22,7 +22,7 @@ const MAG_ANY = 10;
 const SIZES = [['', 'Any size'], ['5', 'At least 5′'], ['10', 'At least 10′'], ['20', 'At least 20′'], ['60', 'At least 1°']];
 
 export default function CatalogPage() {
-  useDocumentTitle('Catalog');
+  useDocumentTitle('Catalogue');
   const { query, update, reset, searchInput, setSearchInput, activeCount, data, loading, error, reload } = useCatalogQuery();
   const { isGuest, observedIds } = useUserData();
   const [guestNote, setGuestNote] = useState(true);
@@ -38,38 +38,40 @@ export default function CatalogPage() {
   return (
     <div className="container page">
       <header className="catalog-head">
-        <div>
-          <h1 className="page-title">Messier catalog</h1>
-          <p className="lede">All 110 objects Charles Messier listed. Each picture is drawn at the size the object covers on the sky.</p>
+        <div className="catalog-head__main">
+          <p className="eyebrow">After Charles Messier, Paris, 1781</p>
+          <h1 className="catalog-head__title">Catalogue des Nébuleuses</h1>
+          <p className="lede">One hundred and ten nebulae and star clusters. Each plate is printed in the colours of the night. Hold the pointer over one and it comes into focus, the way it does at the eyepiece.</p>
         </div>
+        {data?.meta && query.visible && <p className="catalog-head__note">{data.meta.total} plates are above the ridge tonight.</p>}
       </header>
 
       <div className="catalog">
         <aside className={`filters ${filtersOpen ? 'is-open' : ''}`} aria-label="Filters">
           <div className="field">
-            <label className="field__label" htmlFor="catalog-q">Search by name, number or constellation</label>
-            <input id="catalog-q" type="search" className="field__input" value={searchInput} placeholder="Orion, M31, spiral" onChange={(e) => setSearchInput(e.target.value)} autoComplete="off" />
+            <label className="field__label" htmlFor="catalog-q">Find a plate</label>
+            <input id="catalog-q" type="search" className="field__input" value={searchInput} placeholder="Orion, M 31, spiral" onChange={(e) => setSearchInput(e.target.value)} autoComplete="off" />
           </div>
           <button type="button" className="btn btn--small filters__more" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen((o) => !o)}>
             {filtersOpen ? 'Hide filters' : `More filters${activeCount ? ` (${activeCount})` : ''}`}
           </button>
           <div id="catalog-filters" className="filters__body">
           <fieldset className="filters__group">
-            <legend className="field__label">Kind</legend>
+            <legend className="field__label">Index of kinds</legend>
             <div className="atlas-key">
               {(facets?.types || Object.keys(TYPE_LABELS)).map((t) => (
                 <button key={t} type="button" className="atlas-key__item" aria-pressed={query.types.includes(t)} onClick={() => toggleType(t)}>
-                  <AtlasSymbol type={t} size={18} filled={query.types.includes(t)} />{TYPE_LABELS[t]}
+                  <AtlasSymbol type={t} size={18} filled={query.types.includes(t)} /><span>{TYPE_LABELS[t]}</span><span className="atlas-key__dots" aria-hidden="true" />
                 </button>
               ))}
             </div>
           </fieldset>
           <fieldset className="filters__group">
-            <legend className="field__label">Best in</legend>
+            <legend className="field__label">Best in the month of</legend>
             <div className="season-ruler">
               {MONTHS.map(([m, s], i) => (
                 <button key={i} type="button" className={`season-ruler__m ${query.season === s ? 'is-on' : ''}`} aria-pressed={query.season === s} aria-label={`${SEASON_TEXT[s]}${query.season === s ? ', selected' : ''}`} onClick={() => update({ season: query.season === s ? '' : s })}>
-                  <span className="season-ruler__bar" aria-hidden="true" />{m}
+                  {m}
                 </button>
               ))}
             </div>
@@ -99,7 +101,7 @@ export default function CatalogPage() {
           </div>
           <label className="filters__check">
             <input type="checkbox" checked={query.visible} onChange={(e) => update({ visible: e.target.checked ? '1' : '' })} />
-            <span>Above 30° tonight over Almaty</span>
+            <span>Only what is above the ridge tonight</span>
           </label>
           <button type="button" className="btn btn--small" onClick={reset} disabled={!activeCount}>Clear filters{activeCount ? ` (${activeCount})` : ''}</button>
           </div>
@@ -113,7 +115,7 @@ export default function CatalogPage() {
             </p>
           )}
           <div className="results__bar">
-            <p className="num" aria-live="polite">{data ? `${data.meta.total} of 110 objects` : 'Loading'}{loading && data ? ', updating' : ''}</p>
+            <p className="num" aria-live="polite">{data ? `${data.meta.total} plates of 110` : 'Loading'}{loading && data ? ', updating' : ''}</p>
             <div className="results__sort" role="group" aria-label="Order">
               {TABS.map(([sort, order, label]) => (
                 <button key={sort} type="button" className="text-tab" aria-pressed={query.sort === sort} onClick={() => update({ sort, order })}>{label}</button>
@@ -126,7 +128,7 @@ export default function CatalogPage() {
           {error && !data ? <ErrorState error={error} onRetry={() => { clearCatalogCache(); reload(); }} title="The catalog didn't load" />
             : !data ? (
               <div className="grid" role="status" aria-label="Loading objects">
-                {Array.from({ length: 8 }, (_, i) => <div key={i}><div className="skeleton" style={{ aspectRatio: '1', borderRadius: '50%', margin: 8 }} /><div className="skeleton" style={{ height: 20, width: '70%', marginTop: 14 }} /><div className="skeleton" style={{ height: 12, width: '45%', marginTop: 8 }} /></div>)}
+                {Array.from({ length: 8 }, (_, i) => <div key={i}><div className="skeleton" style={{ aspectRatio: '1' }} /><div className="skeleton" style={{ height: 20, width: '70%', marginTop: 14 }} /><div className="skeleton" style={{ height: 12, width: '45%', marginTop: 8 }} /></div>)}
               </div>
             ) : data.data.length === 0 ? (
               <EmptyState title="No objects match these filters" action={<button type="button" className="btn btn--primary" onClick={reset}>Clear filters</button>}>

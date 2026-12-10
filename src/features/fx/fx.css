@@ -1,38 +1,16 @@
-/* Dome shutter page transition */
-.dome { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
-.dome__half { position: absolute; top: 0; bottom: 0; width: 50.5%; background:
-  repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 90px),
-  linear-gradient(180deg, #11172e, #070a17 60%, #04060e); }
-.dome__half--l { left: 0; box-shadow: inset -2px 0 0 rgba(165, 177, 242, .45); animation: dome-l .52s cubic-bezier(.65, 0, .25, 1) both; will-change: transform; }
-.dome__half--r { right: 0; box-shadow: inset 2px 0 0 rgba(165, 177, 242, .45); animation: dome-r .52s cubic-bezier(.65, 0, .25, 1) both; will-change: transform; }
-.dome__slit { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(180deg, transparent, #c6cefa 30%, #fff 50%, #c6cefa 70%, transparent); animation: slit .45s ease-out both; will-change: transform, opacity; }
-@keyframes dome-l { 0%, 8% { transform: none; } 100% { transform: translateX(-102%); } }
-@keyframes dome-r { 0%, 8% { transform: none; } 100% { transform: translateX(102%); } }
-@keyframes slit { 0% { opacity: 1; transform: scaleX(1); } 30% { opacity: .9; transform: scaleX(8); } 100% { opacity: 0; transform: scaleX(24); } }
-
 /* Night vision: whole interface goes red, like an astronomer's red torch */
 html::before, html::after { content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
 html.night::before { opacity: 1; backdrop-filter: grayscale(1) contrast(1.08); -webkit-backdrop-filter: grayscale(1) contrast(1.08); }
 html::after { background: radial-gradient(120% 100% at 50% 30%, #ff3b1f, #d41606 60%, #6e0901); mix-blend-mode: multiply; }
 html.night::after { opacity: 1; }
-.nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.nv-toggle { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 400 16px var(--sans); cursor: pointer; transition: border-color .2s, color .2s; }
 .nv-toggle__eye { display: none; }
 .nv-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
 .nv-toggle__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b1f; box-shadow: 0 0 0 0 rgba(255, 59, 31, 0); transition: box-shadow .4s; }
 .nv-toggle[aria-pressed='true'] { color: #ffd2c8; border-color: #ff3b1f; }
 .nv-toggle[aria-pressed='true'] .nv-toggle__dot { box-shadow: 0 0 10px 3px rgba(255, 59, 31, .8); }
 
-/* Telrad finder on catalog cards */
-.obj-card__link { position: relative; }
-.obj-card__link .ep { transition: box-shadow .5s var(--ease), transform .6s var(--ease); }
-.obj-card__link:hover .ep, .obj-card__link:focus-visible .ep { box-shadow: 0 0 0 1px rgba(237, 239, 247, .3), 0 0 36px rgba(185, 167, 255, .16); }
-.obj-card__link .ep img { transition: transform .9s var(--ease), translate .5s var(--ease); }
-.obj-card__link:hover .ep img { translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -12px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .dome { display: none; }
-  html::before, html::after { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { html::before, html::after { transition: none; } }
 
 /* 404: black hole */
 .lost { position: relative; min-height: calc(100vh - 160px); overflow: hidden; display: flex; align-items: flex-end; }
@@ -43,17 +21,9 @@ html.night::after { opacity: 1; }
 .lost__copy .lede { max-width: 34em; }
 .lost__code { margin: 0 0 6px; font: 300 clamp(77px, 12.0vw, 172px)/.8 var(--display); color: transparent; -webkit-text-stroke: 1px rgba(255, 210, 180, .55); }
 
-/* Card picture flying into the object page eyepiece (View Transitions) */
-.is-flying .ep, .obj-hero__view .ep { view-transition-name: obj-ep; }
-::view-transition-group(obj-ep) { animation-duration: .75s; animation-timing-function: cubic-bezier(.32, .08, .12, 1); z-index: 50; }
-::view-transition-old(obj-ep), ::view-transition-new(obj-ep) { height: 100%; width: 100%; object-fit: cover; border-radius: 50%; mix-blend-mode: normal; }
-::view-transition-old(obj-ep) { animation: .75s cubic-bezier(.4, 0, .6, 1) both vt-fade-out; }
-::view-transition-new(obj-ep) { animation: .75s cubic-bezier(.4, 0, .6, 1) both vt-fade-in; }
-/* the starfield behind inner pages stays put so the page change never flashes it */
-.page-sky { view-transition-name: page-sky; }
-::view-transition-group(page-sky), ::view-transition-old(page-sky), ::view-transition-new(page-sky) { animation: none; }
+/* page changes: a short cross-fade; shared photographs morph (see ObjectCard.css and ObjectPage.css) */
 ::view-transition-old(root) { animation: .2s ease both vt-out; }
-::view-transition-new(root) { animation: .45s .22s ease both vt-in; }
+::view-transition-new(root) { animation: .4s .15s ease both vt-in; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }

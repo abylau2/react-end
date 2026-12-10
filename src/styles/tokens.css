@@ -1,30 +1,33 @@
 :root {
-  --bg: #060913;
-  --bg-deep: #02040c;
-  --bg-raised: #0a0f20;
-  --bg-raised-2: #0d1330;
-  --ink: #edeff7;
-  --ink-2: #c3cbe6;
-  --ink-3: #98a2c3;
-  --ink-4: #6b7596;
-  --line: rgba(152, 162, 195, 0.22);
-  --line-soft: rgba(152, 162, 195, 0.14);
-  --line-strong: rgba(237, 239, 247, 0.4);
-  --accent: #a5b1f2;
-  --accent-hi: #c6cefa;
-  --accent-ink: #0b1030;
-  --accent-wash: rgba(165, 177, 242, 0.1);
+  /* deep space: near black with a trace of blue, so photographs glow */
+  --bg: #03040a;
+  --bg-deep: #010205;
+  --bg-raised: #080b18;
+  --bg-raised-2: #0c1022;
+  --ink: #d4d9f2;
+  --ink-2: #c3c9e6;
+  --ink-3: #9aa2cc;
+  --ink-4: #6e769c;
+  --line: rgba(212, 217, 242, 0.2);
+  --line-soft: rgba(212, 217, 242, 0.12);
+  --line-strong: rgba(212, 217, 242, 0.55);
+  --accent: #aab3ff;
+  --accent-hi: #c9cfff;
+  --accent-ink: #03040a;
+  --accent-wash: rgba(170, 179, 255, 0.1);
   --rose: #e7a9c8;
   /* red light: used only for things happening now */
   --now: #ff6a4d;
-  --ok: #6fd3a0;
+  --ok: #8fd8b0;
   --err: #f2a093;
-  --display: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
-  --gutter: clamp(20px, 5.5vw, 80px);
-  --maxw: 1360px;
-  --radius: 10px;
-  --ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  /* type: engraved display for headings, a light book face for everything else */
+  --display: 'IM Fell French Canon', 'EB Garamond', Georgia, serif;
+  --sans: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --cond: 'IM Fell French Canon', 'EB Garamond', Georgia, serif;
+  --mono: 'EB Garamond', Georgia, serif;
+  --sc: 'IM Fell English SC', 'EB Garamond', Georgia, serif;
+  --gutter: clamp(20px, 5vw, 64px);
+  --maxw: 1400px;
+  --radius: 2px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,0 +1,34 @@
+.pcard { position: relative; content-visibility: auto; contain-intrinsic-size: auto 480px; }
+.pcard__link { display: flex; flex-direction: column; gap: 12px; cursor: zoom-in; }
+.pcard__top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; padding-right: 48px; }
+.pcard__kind { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-3); }
+.pcard__frame { position: relative; aspect-ratio: 1; border: 1px solid var(--ink); padding: 6px; }
+.pcard__win { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border: 2px solid var(--ink); background: var(--bg); }
+.pcard__win img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pcard__base { filter: grayscale(1) sepia(.5) hue-rotate(190deg) saturate(1.5) brightness(.72) contrast(1.15); transition: filter 1s ease, transform 1.6s var(--ease); }
+.pcard__pos { clip-path: circle(0% at 50% 50%); filter: blur(12px) saturate(.3) brightness(1.4); transform: scale(1.22);
+  transition: clip-path 1.1s var(--ease), filter 1.3s ease .12s, transform 1.8s var(--ease); }
+.pcard__none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); }
+.pcard__ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.pcard__rr { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 258; stroke-dashoffset: 258; transition: stroke-dashoffset 1s var(--ease); }
+.pcard__tk { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: .35 2.5; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .6s ease .3s; }
+.pcard__link:hover .pcard__base, .pcard__link:focus-visible .pcard__base { filter: grayscale(1) brightness(.32) blur(2px); transform: scale(1.06); }
+.pcard__link:hover .pcard__pos, .pcard__link:focus-visible .pcard__pos { clip-path: circle(40% at 50% 50%); filter: none; transform: scale(1); }
+.pcard__link:hover .pcard__rr, .pcard__link:focus-visible .pcard__rr { stroke-dashoffset: 0; }
+.pcard__link:hover .pcard__tk, .pcard__link:focus-visible .pcard__tk { opacity: .8; animation: plate-spin 40s linear infinite; }
+@media (hover: none) { .pcard__pos { clip-path: circle(40% at 50% 50%); filter: none; transform: none; } .pcard__base { filter: grayscale(1) brightness(.35); } .pcard__rr { stroke-dashoffset: 0; } }
+.pcard__seen { position: absolute; right: -8px; bottom: -14px; transform: rotate(-6deg); display: flex; align-items: center; gap: 6px; padding: 2px 8px; background: var(--bg); color: var(--accent); font-size: 17px; }
+.pcard__seen svg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.pcard__title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.pcard__num { font-size: 42px; line-height: 1; transition: color .3s; }
+.pcard__name { font-size: 20px; line-height: 1.2; }
+.pcard__link:hover .pcard__num { color: var(--accent-hi); }
+.pcard__facts { font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+.pcard__tonight { font-size: 17px; color: var(--accent); }
+.pcard__tonight > span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .8s var(--ease) .3s; }
+.pcard__link:hover .pcard__tonight > span { background-size: 100% 1px; }
+.pcard__fav { position: absolute; top: -12px; right: -6px; }
+@keyframes plate-spin { to { transform: rotate(360deg); } }
+/* the photo window carries the shared name while the page changes, so it opens into the object page */
+.is-flying .pcard__win { view-transition-name: obj-ep; }
+@media (prefers-reduced-motion: reduce) { .pcard__pos, .pcard__base, .pcard__rr { transition: none; } }

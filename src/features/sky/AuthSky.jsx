@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import Wordmark from '../../components/Wordmark.jsx';
 import { Link } from 'react-router-dom';
-import { AuthSkyEngine } from './authSkyEngine.js';
 import { nightInfo, tonightDate } from '../../../shared/astro.js';
 import { fmtTime } from '../../utils/format.js';
 import { toggleNightVision, useNightVision } from '../fx/nightVision.js';
@@ -10,50 +9,33 @@ const night0 = nightInfo(tonightDate());
 const AuthSkyContext = createContext({ jump: () => {} });
 export const useAuthSky = () => useContext(AuthSkyContext);
 
-/** Full-screen sky with a working planisphere beside the form; pages call jump() after a successful sign-in. */
+/**
+ * Sign-in screen: tonight's engraved plate with its live photographs on one side, the form on the other.
+ * Pages call jump() after a successful sign-in; the plate answers with a shooting star.
+ */
 export default function AuthSky({ children }) {
-  const canvasRef = useRef(null);
-  const engineRef = useRef(null);
   const night = useNightVision();
-
-  useEffect(() => {
-    const engine = new AuthSkyEngine();
-    engine.mount(canvasRef.current);
-    engineRef.current = engine;
-    return () => engine.destroy();
-  }, []);
-
-  const value = useMemo(() => ({ jump: () => engineRef.current?.jump() }), []);
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    engineRef.current?.setPointer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-  };
+  const [burst, setBurst] = useState(0);
+  const value = useMemo(() => ({ jump: () => setBurst((b) => b + 1) }), []);
 
   return (
     <AuthSkyContext.Provider value={value}>
-      <div className="auth" onPointerMove={move}>
-        <canvas ref={canvasRef} className="auth__sky" aria-hidden="true" />
-        <div className="auth__grid">
-          <header className="auth__top">
-            <Link to="/" className="nav__brand" aria-label="Zenith, home">
-          <Wordmark />
-        </Link>
-            <span className="auth__tools">
-              <span className="auth__coords">Almaty, 43.24° N 76.89° E</span>
-              <button type="button" className="nv-toggle" aria-pressed={night} onClick={toggleNightVision} title="Shortcut: N"><span className="nv-toggle__dot" aria-hidden="true" />Night vision</button>
-            </span>
-          </header>
-          <div className="auth__side">
-            <div className="auth-pitch">
-              <h2 className="auth-pitch__title">Plan the night. Log what you find.</h2>
-              <ul className="auth-pitch__list">
-                <li>See which Messier objects are up, hour by hour</li>
-                <li>Build a session and tick objects off as you go</li>
-                <li>Install it once; it works with no signal</li>
-              </ul>
-              <p className="auth-pitch__now">Tonight in Almaty, dark from <b>{fmtTime(night0.darkStart)}</b> to <b>{fmtTime(night0.darkEnd)}</b></p>
-            </div>
+      <div className="auth">
+        <div className="auth__sky" aria-hidden="true">
+          <img className="auth__plate" src="/atlas/plate-tonight.svg" alt="" />
+          <img className="auth__gx auth__gx--a" src="/objects/m31.jpg" alt="" />
+          <img className="auth__gx auth__gx--b" src="/objects/m51.jpg" alt="" />
+          <span className="auth__mt" /><span className="auth__mt auth__mt--2" />
+          {burst > 0 && <span key={burst} className="auth__mt auth__mt--burst" />}
+          <div className="auth__plate-card">
+            <div><span className="sc">Tonight's plate</span><span>Dark from {fmtTime(night0.darkStart)} to {fmtTime(night0.darkEnd)} over Almaty.</span></div>
           </div>
+        </div>
+        <div className="auth__side">
+          <header className="auth__top">
+            <Link to="/" className="nav__brand" aria-label="Zenith, home"><Wordmark /></Link>
+            <button type="button" className="nv-toggle" aria-pressed={night} onClick={toggleNightVision} title="Shortcut: N"><span className="nv-toggle__dot" aria-hidden="true" />Night vision</button>
+          </header>
           <div className="auth__main">{children}</div>
         </div>
       </div>

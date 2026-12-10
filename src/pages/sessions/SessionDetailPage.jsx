@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import SessionForm from '../../components/SessionForm.jsx';
-import Eyepiece from '../../components/Eyepiece.jsx';
+import NightPaths from '../../components/NightPaths.jsx';
 import Spinner from '../../components/Spinner.jsx';
 import { EmptyState, ErrorState } from '../../components/States.jsx';
 import { useSessionPlan } from '../../hooks/useSessionPlan.js';
@@ -18,19 +18,11 @@ export default function SessionDetailPage() {
   const session = sessions.find((s) => s.id === sessionId);
   const [mode, setMode] = useState('view');
   const [deleting, setDeleting] = useState(false);
+  const [active, setActive] = useState(null);
   const plan = useSessionPlan(session ? sessionId : null, { onSessionChange: patchLocal });
   const night = useNight(session?.date);
 
   useEffect(() => { setMode('view'); }, [sessionId]);
-
-  const span = night.sunrise && night.sunset ? night.sunrise - night.sunset : 1;
-  const pos = useCallback((t) => `${Math.max(0, Math.min(100, ((new Date(t) - night.sunset) / span) * 100))}%`, [night, span]);
-  const axis = useMemo(() => {
-    if (!night.sunset) return [];
-    const out = [];
-    for (let t = Math.ceil(night.sunset / 10800000) * 10800000; t < night.sunrise; t += 10800000) out.push({ t, left: pos(t) });
-    return out;
-  }, [night, pos]);
 
   if (listLoading) return <div role="status" aria-label="Loading session"><div className="skeleton" style={{ height: 48, width: '60%' }} /></div>;
   if (!session) {
@@ -68,23 +60,27 @@ export default function SessionDetailPage() {
       notify(s === 'observed' ? `${t.name} is in your observing log.` : `${t.name} is back on the plan.`);
     } catch (e) { notify(e.message, { kind: 'error' }); }
   };
-  const moonLeft = night.moonRise ? pos(night.moonRise) : null;
   const done = plan.targets.filter((t) => t.status === 'observed').length;
+  const pathItems = plan.targets.map((t) => ({ id: t.objectId, name: t.name, image: t.image, ra: t.ra, dec: t.dec, href: `/catalog/${t.objectId}` }));
 
   return (
     <div className="session-panel">
       <div className="session-panel__head">
         <div>
-          <p className="session-panel__meta num">
-            {fmtDateStr(session.date)}, from {session.startTime}{session.location ? `, ${session.location}` : ''}.{' '}
-            {night.sunset ? `Sunset ${fmtTime(night.sunset)}, dark ${fmtTime(night.darkStart)} to ${fmtTime(night.darkEnd)}, Moon ${Math.round(night.moonIllumination * 100)}% lit.` : ''}
-          </p>
+          <p className="session-panel__meta num">{fmtDateStr(session.date)}, from {session.startTime}{session.location ? `, ${session.location}` : ''}</p>
           <h2 className="session-panel__title">{session.name}</h2>
+          {night.sunset && (
+            <div className="session-conds num">
+              <div><span className="sc">Dark</span><span>{fmtTime(night.darkStart)} to {fmtTime(night.darkEnd)}</span></div>
+              <div><span className="sc">Moon</span><span><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" strokeWidth=".8" opacity=".6" /><path d={`M9 1.5a7.5 7.5 0 0 1 0 15a${(7.5 * Math.abs(1 - 2 * night.moonIllumination)).toFixed(2)} 7.5 0 0 ${night.moonIllumination > 0.5 ? 1 : 0} 0-15Z`} fill="currentColor" /></svg>{Math.round(night.moonIllumination * 100)}% lit</span></div>
+              <div><span className="sc">Sunset</span><span>{fmtTime(night.sunset)}</span></div>
+            </div>
+          )}
           {session.notes && <p className="session-panel__notes">{session.notes}</p>}
         </div>
         {mode === 'view' && (
           <div className="session-panel__actions">
-            <button type="button" className="btn btn--small" onClick={() => setMode('edit')}>Edit session</button>
+            <button type="button" className="btn btn--small" onClick={() => setMode('edit')}>Edit the night</button>
             <button type="button" className="btn--ghost-danger" onClick={() => setMode('delete')}>Delete</button>
           </div>
         )}
@@ -106,10 +102,8 @@ export default function SessionDetailPage() {
 
       <div className="plan">
         <div className="plan__head">
-          <h3 className="plan__title">Observing order</h3>
-          <p className="muted">
-            {plan.targets.length ? `${done} of ${plan.targets.length} seen, ${fmtMinutes(session.plannedMinutes || 0)} of viewing above 30°. Tick each one off as you find it.` : ''}
-          </p>
+          <h3 className="plan__title">Order of the night</h3>
+          <p className="muted">{plan.targets.length ? `${fmtMinutes(session.plannedMinutes || 0)} of viewing above 30°. The lavender stretch is each one's best hour.` : ''}</p>
         </div>
         {plan.loading ? (
           <div role="status" aria-label="Loading plan">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 64, marginTop: 10 }} />)}</div>
@@ -121,30 +115,30 @@ export default function SessionDetailPage() {
           </EmptyState>
         ) : (
           <>
-            <div className="plan__axis num" aria-hidden="true">{axis.map((a) => <span key={a.t} style={{ left: a.left }}>{fmtTime(a.t)}</span>)}</div>
+            <NightPaths items={pathItems} night={night} onActive={setActive} label={`${plan.targets.length} objects crossing the sky on ${fmtDateStr(session.date)}`} />
+            <div className="plan__head plan__head--log">
+              <h3 className="plan__title">The log</h3>
+              <p className="muted">{done} of {plan.targets.length} seen</p>
+            </div>
             <ol className="plan__list">
-              {plan.targets.map((t, i) => (
-                <li key={t.objectId} className={`plan__row ${t.status === 'observed' ? 'is-done' : ''}`}>
-                  <button type="button" className="plan__tick" aria-pressed={t.status === 'observed'} onClick={() => toggleObserved(t)} aria-label={t.status === 'observed' ? `${t.name} is observed. Undo` : `Mark ${t.name} as observed`}>
-                    <span className="num">{i + 1}</span>
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" /></svg>
-                  </button>
+              {plan.targets.map((t) => (
+                <li key={t.objectId} className={`plan__row ${t.status === 'observed' ? 'is-done' : ''} ${active === t.objectId ? 'is-active' : ''}`}>
                   <Link to={`/catalog/${t.objectId}`} className="plan__obj">
-                    <Eyepiece object={{ ...t, id: t.objectId }} size={48} small animate={false} />
+                    <span className="plan__thumb">{t.image && <img src={t.image} alt="" loading="lazy" />}</span>
                     <span>
-                      <span className="plan__name">{t.name}</span>
-                      <span className="plan__peak num">Highest {fmtTime(t.peakTime)}, {t.peakAlt}°</span>
+                      <span className="plan__name"><span className="mnum">{t.objectId.replace(/^M(\d)/, 'M $1')}</span> {t.name !== t.objectId && <span className="plan__sub">{t.name}</span>}</span>
                     </span>
                   </Link>
-                  <span className="plan__bar" role="img" aria-label={t.low ? `${t.name} stays below 30°` : `Above 30° from ${fmtTime(t.aboveFrom)} to ${fmtTime(t.aboveTo)}`}>
-                    {moonLeft && <span className="plan__moon" style={{ left: moonLeft }} />}
-                    {t.low ? <span className="plan__low">Stays low</span> : <span className="plan__fill" style={{ left: pos(t.aboveFrom), width: `calc(${pos(t.aboveTo)} - ${pos(t.aboveFrom)})`, animationDelay: `${i * 0.08}s` }} />}
-                  </span>
-                  <span className="plan__flags">{t.moonUp && <span className="plan__flag" title="The Moon is up when this object is highest">Moonlight</span>}</span>
+                  <span className="plan__peak num">{fmtTime(t.peakTime)}</span>
+                  <span className="plan__alt num">{t.low ? 'Stays low' : `${t.peakAlt}°`}{t.moonUp ? ', moonlit' : ''}</span>
+                  <button type="button" className="plan__tick" aria-pressed={t.status === 'observed'} onClick={() => toggleObserved(t)} aria-label={t.status === 'observed' ? `${t.name} is seen. Undo` : `Mark ${t.name} as seen`}>
+                    <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="17" /><path className="plan__check" d="M4 12l5 5L21 1" /></svg>
+                  </button>
                   <button type="button" className="link plan__remove" aria-label={`Remove ${t.name} from this session`} onClick={() => removeTarget(t)}>Remove</button>
                 </li>
               ))}
             </ol>
+            <Link className="link plan__add" to="/catalog?visible=1&sort=magnitude">Add objects from the catalogue</Link>
           </>
         )}
       </div>
