@@ -15,6 +15,8 @@ const LIVE = [
   { src: '/objects/m42.jpg', l: 48.8, t: 65.4, s: 7 },
   { src: '/objects/m1.jpg', l: 50.6, t: 21.4, s: 3.4 }
 ];
+const RA = [['9h', 8], ['8h', 22.3], ['7h', 35.1], ['6h', 47], ['5h', 58.9], ['4h', 71.2], ['3h', 84.6]];
+const DEC = [['+20°', 16], ['+10°', 37.9], ['0°', 59], ['−10°', 80.4]];
 const TWINKLE = ['betelgeuse', 'rigel', 'aldebaran', 'procyon', 'pollux'];
 const LITE = Object.fromEntries(MESSIER_LITE.map(([id, name, ra, dec]) => [id, { id, name, ra, dec }]));
 
@@ -84,6 +86,8 @@ export default function PlateSky({ night, children }) {
           <span className="plate__meteor" style={{ left: '32%', top: '17%', animationDelay: '-5.4s', animationDuration: '11s' }} />
         </div>
 
+        {RA.map(([t, x]) => <span key={t} className="plate__coord plate__coord--ra" style={{ left: `${x}%` }} aria-hidden="true">{t}</span>)}
+        {DEC.map(([t, y]) => <span key={t} className="plate__coord plate__coord--dec" style={{ top: `${y}%` }} aria-hidden="true">{t}</span>)}
         {LABELS.map((l) => (
           <span key={l.t} className={`plate__label plate__label--${l.k} plate__label--${l.a}`} style={{ left: `${l.x}%`, top: `${l.y}%` }} aria-hidden="true">{l.t}</span>
         ))}

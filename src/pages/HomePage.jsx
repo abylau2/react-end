@@ -77,7 +77,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="container home-plate">
+      <section className="home-plate">
         <PlateSky night={night}>
           <div className="cartouche">
             <div className="cartouche__in">

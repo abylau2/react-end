@@ -30,6 +30,9 @@
 .plate__label--m { font-size: max(10px, 1.14cqw); color: var(--accent); }
 .plate__label--az { font-size: max(10px, 1.22cqw); font-variant-caps: all-small-caps; letter-spacing: .2em; background: var(--bg); padding: 0 6px; }
 
+.plate__coord { position: absolute; z-index: 1; font-size: max(10px, .95cqw); color: var(--ink-3); background: var(--bg); padding: 0 .4cqw; pointer-events: none; }
+.plate__coord--ra { top: 0; transform: translateX(-50%); }
+.plate__coord--dec { left: .6cqw; transform: translateY(-50%); }
 .plate__mark { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; z-index: 2; }
 .plate__mark:hover, .plate__mark:focus-visible { box-shadow: 0 0 0 1.5px var(--accent), 0 0 18px rgba(170, 179, 255, .4); }
 .plate__star { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; z-index: 3; }
@@ -38,14 +41,15 @@
 .plate__star:focus-visible { outline: none; }
 
 /* The glass: hover a red mark and the object itself appears in the lens */
-.plate__glass { position: absolute; z-index: 2; width: 15cqw; height: 15cqw; transform: translate(32px, -50%); pointer-events: none; transition: left .6s var(--ease), top .6s var(--ease); }
-.plate__glass.is-left { transform: translate(calc(-100% - 32px), -50%); }
+.plate__glass { position: absolute; z-index: 2; width: 10cqw; height: 10cqw; transform: translate(26px, -50%); pointer-events: none; transition: left .6s var(--ease), top .6s var(--ease); }
+.plate__glass.is-left { transform: translate(calc(-100% - 26px), -50%); }
 .plate__lens { position: absolute; inset: 0; border-radius: 50%; padding: 6px; border: 1.5px solid var(--ink); background: var(--bg); box-shadow: 0 0 40px 6px rgba(170, 179, 255, .18); animation: lens-in .7s var(--ease) both; }
 .plate__lens img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--ink); transform: scale(1); }
 @keyframes lens-in { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-.plate__handle { position: absolute; left: 82%; top: 82%; width: 1.7cqw; height: 7cqw; transform: rotate(-45deg); transform-origin: 50% 0; border: 1.4px solid var(--ink); background: var(--bg); }
+.plate__handle { position: absolute; left: 82%; top: 82%; width: 1.2cqw; height: 4.6cqw; transform: rotate(-45deg); transform-origin: 50% 0; border: 1.4px solid var(--ink); background: var(--bg); }
 .plate__glass.is-left .plate__handle { left: 4%; transform: rotate(45deg); }
-.plate__glass-cap { position: absolute; top: calc(100% + 1.4cqw); left: 50%; transform: translateX(-50%); width: 19cqw; text-align: center; font-size: max(11px, 1.15cqw); line-height: 1.35; color: var(--accent); text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
+.plate__glass-cap { position: absolute; top: 50%; left: calc(100% + 2.4cqw); transform: translateY(-50%); width: 17cqw; padding: .7cqw .9cqw; border: 1px solid rgba(170, 179, 255, .5); background: rgba(3, 4, 10, .7); font-size: max(11px, 1.05cqw); line-height: 1.35; color: var(--accent); }
+.plate__glass.is-left .plate__glass-cap { left: auto; right: calc(100% + 2.4cqw); }
 
 .plate__card { position: absolute; z-index: 4; width: 300px; animation: card-in .35s ease-out both; }
 .plate__card-in { background: var(--bg); border: 1px solid var(--ink); padding: 5px; }

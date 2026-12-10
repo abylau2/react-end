@@ -35,8 +35,8 @@ function ridgePath(W, base) {
 export default function NightPaths({ items, night, variant = 'many', minAlt = 30, loopSeconds = 14, onActive, label, sky = false }) {
   const single = variant === 'single';
   const scenic = single || sky;
-  const W = 1200, H = single ? 340 : sky ? 330 : 270;
-  const base = single ? 280 : sky ? 286 : H - 8;
+  const W = 1200, H = single ? 340 : sky ? 300 : 270;
+  const base = single ? 280 : sky ? 258 : H - 8;
   const reduce = useReducedMotion();
   const wrapRef = useRef(null);
   const moverRefs = useRef([]);
